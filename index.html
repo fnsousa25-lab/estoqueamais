@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A+ Visual | Controle de Estoque</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .sortable-ghost { opacity: 0.4; background-color: #e0e7ff; }
+        /* Otimização: A transição universal (*) foi removida para evitar lentidão na abertura de Modais */
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900 w-full">
+
+    <div id="customAlertModal" class="hidden fixed inset-0 bg-slate-900/60 z-[999] flex items-center justify-center p-4 transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden flex flex-col transform scale-95 transition-transform duration-300 border border-white/50">
+            <div class="p-6 md:p-8 text-center pb-5">
+                <div id="customAlertIconBox" class="w-16 h-16 rounded-[1.5rem] flex items-center justify-center mb-5 mx-auto border shadow-inner">
+                    </div>
+                <h3 id="customAlertTitle" class="text-xl md:text-2xl font-bold text-slate-800 mb-2 tracking-tight">Alerta</h3>
+                <p id="customAlertMessage" class="text-slate-500 text-sm font-medium leading-relaxed">Mensagem aqui</p>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-center">
+                <button onclick="window.closeCustomAlert()" class="w-full px-5 py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-all shadow-md active:scale-95 text-sm md:text-base">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="customConfirmModal" class="hidden fixed inset-0 bg-slate-900/60 z-[999] flex items-center justify-center p-4 transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden flex flex-col transform scale-95 transition-transform duration-300 border border-white/50">
+            <div class="p-6 md:p-8 text-center pb-5">
+                <div id="customConfirmIconBox" class="w-16 h-16 rounded-[1.5rem] flex items-center justify-center mb-5 mx-auto border shadow-inner">
+                    </div>
+                <h3 id="customConfirmTitle" class="text-xl md:text-2xl font-bold text-slate-800 mb-2 tracking-tight">Confirmação</h3>
+                <p id="customConfirmMessage" class="text-slate-500 text-sm font-medium leading-relaxed">Mensagem aqui</p>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                <button id="customConfirmCancelBtn" class="w-full px-5 py-3.5 text-slate-600 font-bold hover:bg-slate-200 rounded-xl transition-colors order-2 sm:order-1 active:scale-95 text-sm md:text-base border border-transparent">Cancelar</button>
+                <button id="customConfirmOkBtn" class="w-full px-5 py-3.5 font-bold rounded-xl transition-all shadow-md order-1 sm:order-2 active:scale-95 text-white text-sm md:text-base">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-50 flex items-center justify-center p-4">
+        <div class="bg-white p-8 md:p-10 rounded-[2rem] shadow-xl border border-slate-100 w-full max-w-md text-center transform transition-all">
+            <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-[1.5rem] flex items-center justify-center mx-auto mb-6 shadow-inner border border-indigo-100">
+                <img src="https://amaisvisualonline.com.br/wp-content/uploads/2025/03/novo-logo-2.png" alt="Logo" class="w-12 h-12 object-contain">
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2 tracking-tight">Bem-vindo(a)</h2>
+            <p class="text-slate-500 text-sm md:text-base font-medium mb-8">Faça login para aceder ao estoque.</p>
+            
+            <form onsubmit="event.preventDefault(); window.submitLogin();" class="space-y-5 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">O seu Nome</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                        <input type="text" id="loginName" required placeholder="Ex:  Karen" class="pl-12 pr-4 py-4 w-full border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-800 font-medium bg-slate-50 transition-colors text-base">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Senha</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="pl-12 pr-4 py-4 w-full border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-800 font-medium bg-slate-50 transition-colors text-base tracking-widest">
+                    </div>
+                </div>
+                <button type="submit" id="loginBtn" class="w-full py-4 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/30 text-base mt-4 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                    Entrar no Sistema <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="appWrapper" class="hidden h-[100dvh] w-full flex-col md:flex-row">
+        
+        <header class="md:hidden flex items-center justify-between bg-white text-slate-800 p-5 shrink-0 z-40 shadow-sm border-b border-slate-200">
+            <div class="flex items-center gap-3">
+                <img src="https://amaisvisualonline.com.br/wp-content/uploads/2025/03/novo-logo-2.png" alt="Logo A+ Visual" class="w-8 h-8 object-contain rounded-lg shadow-sm border border-slate-200">
+                <h1 class="text-xl font-bold tracking-wide">A+ Visual</h1>
+            </div>
+            <button onclick="window.toggleSidebar()" class="text-slate-500 hover:text-slate-800 p-2 rounded-md hover:bg-slate-100 active:bg-slate-200 transition-colors">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </header>
+
+        <div id="sidebarOverlay" onclick="window.toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-40 hidden md:hidden transition-opacity"></div>
+
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-600 p-6 flex flex-col transform -translate-x-full transition-transform duration-300 md:relative md:translate-x-0 shrink-0 shadow-2xl md:shadow-none h-full border-r border-slate-200">
+            
+            <button onclick="window.toggleSidebar()" class="md:hidden absolute top-6 right-6 text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-full transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-4 mb-10 mt-2 md:mt-0 px-2">
+                <img src="https://amaisvisualonline.com.br/wp-content/uploads/2025/03/novo-logo-2.png" alt="Logo A+ Visual" id="sidebarLogo" class="w-10 h-10 object-contain rounded-xl shadow-sm border border-slate-200">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-800" id="sidebarTitle">A+ Visual</h1>
+            </div>
+            
+            <nav class="flex-1 space-y-1.5 overflow-y-auto no-scrollbar px-1">
+                <a href="#" onclick="switchView('ecommerce')" id="nav-ecommerce" class="flex items-center gap-3 bg-indigo-50 text-indigo-600 border border-indigo-100 px-4 py-3.5 rounded-xl font-bold transition-all shadow-sm">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    E-commerce
+                </a>
+                <a href="#" onclick="switchView('insumos')" id="nav-insumos" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                    <i data-lucide="boxes" class="w-5 h-5"></i>
+                    Insumos / Estoque
+                </a>
+                <a href="#" onclick="switchView('pedidos')" id="nav-pedidos" class="flex items-center justify-between hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                        Pedidos
+                    </div>
+                    <span id="badgePedidos" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+                </a>
+                <a href="#" onclick="switchView('inbound')" id="nav-inbound" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                    <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    Reposição
+                </a>
+                <a href="#" onclick="switchView('history')" id="nav-history" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    Dashboard
+                </a>
+                
+                <div id="adminMenuBlock">
+                    <div class="pt-6 pb-2">
+                        <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest px-4">Administração</p>
+                    </div>
+                    <a href="#" onclick="switchView('categories')" id="nav-categories" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                        <i data-lucide="tags" class="w-5 h-5"></i>
+                        Categorias
+                    </a>
+                    <a href="#" onclick="switchView('settings')" id="nav-settings" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        Configurações
+                    </a>
+                    <a href="#" onclick="switchView('trash')" id="nav-trash" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        Lixeira
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="mt-auto pt-6 text-sm shrink-0">
+                <div class="flex items-center justify-between mb-4 px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl relative group cursor-pointer transition-colors" onclick="window.logout()">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white shrink-0 shadow-sm">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span id="sidebarUserRole" class="text-[0.65rem] text-slate-400 font-bold uppercase tracking-wider">Colaborador</span>
+                            <span id="sidebarUserName" class="font-bold truncate text-sm text-slate-700">Equipa A+</span>
+                        </div>
+                    </div>
+                    <div class="absolute right-4 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                
+                <div class="text-center flex flex-col gap-1.5 text-slate-400">
+                    <span id="cloud-status" class="text-amber-500/80 text-xs flex items-center justify-center gap-1.5 font-bold">
+                        <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span></span>
+                        A Ligar...
+                    </span>
+                    <span class="text-[0.70rem] font-bold text-slate-400 tracking-wider mt-1">Desenvolvido por Fernando N.</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-4 sm:p-5 md:p-10 overflow-y-auto w-full relative no-scrollbar">
+            
+            <header class="mb-6 md:mb-10 flex flex-col xl:flex-row xl:items-end justify-between gap-4 sm:gap-6 mt-2 md:mt-0">
+                <div>
+                    <h2 id="pageTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Estoque E-commerce</h2>
+                    <p id="pageSubtitle" class="text-slate-500 mt-1 md:mt-2 text-sm md:text-base font-medium">Gestão de produtos para venda.</p>
+                </div>
+                
+                <div class="flex flex-col xl:flex-row gap-3 sm:gap-4 w-full xl:w-auto" id="headerActions">
+                    <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+                        <div class="relative w-full sm:w-56 lg:w-48">
+                            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                            <input type="text" id="searchInput" placeholder="Procurar produto..." class="pl-11 pr-4 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700"/>
+                        </div>
+                        <div class="relative w-full sm:w-48">
+                            <i data-lucide="arrow-up-down" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                            <select id="sortFilter" class="pl-11 pr-8 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700 appearance-none cursor-pointer font-medium truncate">
+                                <option value="manual">Ordem Personalizada</option>
+                                <option value="category">Por Categoria</option>
+                                <option value="name">Por Nome (A-Z)</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none"></i>
+                        </div>
+                        <div class="relative w-full sm:w-48">
+                            <i data-lucide="filter" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                            <select id="categoryFilter" class="pl-11 pr-8 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700 appearance-none cursor-pointer font-medium truncate">
+                                <option value="">Todas Categorias</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                        <button id="adminBulkEditBtn" onclick="openBulkEditModal()" class="hidden items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-5 py-3 rounded-2xl font-semibold transition-all shadow-sm whitespace-nowrap active:scale-95">
+                            <i data-lucide="list-checks" class="w-5 h-5"></i>
+                            Edição Rápida
+                        </button>
+
+                        <button onclick="window.openPedidosTabBasedOnCurrent()" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-2xl font-semibold transition-all shadow-lg shadow-amber-500/25 whitespace-nowrap hover:-translate-y-0.5 active:translate-y-0">
+                            <i data-lucide="clipboard-edit" class="w-5 h-5"></i>
+                            Fazer Pedido
+                        </button>
+
+                        <button onclick="openModal()" class="flex items-center justify-center gap-2 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white px-6 py-3 rounded-2xl font-semibold transition-all shadow-lg shadow-indigo-500/25 whitespace-nowrap hover:-translate-y-0.5 active:translate-y-0">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            Novo Produto
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="view-inventory" class="block">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-10">
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4 md:gap-5">
+                        <div class="w-12 h-12 md:w-14 md:h-14 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-100">
+                            <i data-lucide="package" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider truncate mb-1">Total de Itens</p>
+                            <h3 id="stat-total" class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4 md:gap-5">
+                        <div class="w-12 h-12 md:w-14 md:h-14 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center shrink-0 border border-amber-100">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider truncate mb-1">Estoque Baixo</p>
+                            <h3 id="stat-low" class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4 md:gap-5 sm:col-span-2 lg:col-span-1">
+                        <div class="w-12 h-12 md:w-14 md:h-14 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center shrink-0 border border-rose-100">
+                            <i data-lucide="x-octagon" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider truncate mb-1">Esgotados</p>
+                            <h3 id="stat-out" class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alertsContainer"></div>
+
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="list" class="w-5 h-5 text-slate-400"></i> Inventário Atual
+                        </h3>
+                        <span id="dragHint" class="hidden text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg"><i data-lucide="info" class="w-3 h-3 inline mr-1"></i>Arraste pelo ícone para ordenar</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold w-24">Foto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Produto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">SKU</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Categoria</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Estoque</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Estado</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="7" class="p-12 text-center text-slate-400 font-medium">A sincronizar com a nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-pedidos" class="hidden">
+                <div class="flex p-1 bg-slate-200/50 rounded-xl w-full max-w-sm mb-6 shadow-inner">
+                    <button id="btnTabPedidosEcommerce" onclick="window.setPedidosTab('ecommerce')" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-indigo-600 shadow-sm">E-commerce</button>
+                    <button id="btnTabPedidosInsumos" onclick="window.setPedidosTab('insumos')" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50">Insumos</button>
+                </div>
+
+                <div class="bg-white p-5 md:p-8 rounded-[1.5rem] border border-slate-100 shadow-sm mb-6 md:mb-10 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-bl-[100px] -z-10"></div>
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-1 flex items-center gap-2">
+                        <i data-lucide="clipboard-edit" class="text-amber-500 w-5 h-5 md:w-6 md:h-6"></i>
+                        Fazer Pedido de Produto
+                    </h3>
+                    <p id="pedidosSubtitle" class="text-slate-500 text-xs md:text-sm mb-6 font-medium"><i data-lucide="shopping-bag" class="w-4 h-4 inline mr-1 text-indigo-500"></i> Selecione produtos de E-commerce</p>
+                    
+                    <form id="pedidoForm" class="flex flex-col gap-4 md:gap-5">
+                        <div class="flex flex-col lg:flex-row gap-4 md:gap-5 lg:items-end">
+                            <div class="flex-1 w-full">
+                                <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Selecione o Produto Necessário *</label>
+                                <select required id="pedidoProductId" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-slate-50 transition-colors font-medium appearance-none cursor-pointer text-base md:text-sm">
+                                    <option value="">A carregar catálogo...</option>
+                                </select>
+                            </div>
+                            <div class="w-full sm:w-48 flex-1 lg:flex-none">
+                                <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Quantidade *</label>
+                                <input type="number" required min="1" id="pedidoQuantity" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-slate-50 transition-colors font-medium text-base md:text-sm" placeholder="Ex: 10">
+                            </div>
+                        </div>
+                        <div class="flex flex-col lg:flex-row gap-4 md:gap-5 lg:items-end">
+                            <div class="flex-1 w-full">
+                                <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Observação (Para que/quem?) *</label>
+                                <input type="text" required id="pedidoNotes" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-slate-50 transition-colors font-medium text-base md:text-sm" placeholder="Ex: Pedido para o evento de amanhã">
+                            </div>
+                            <button type="submit" id="pedidoSubmitBtn" class="w-full lg:w-auto px-8 md:px-10 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/25 whitespace-nowrap mt-2 lg:mt-0 hover:-translate-y-0.5 active:translate-y-0 text-sm md:text-base">
+                                Enviar Pedido
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <h3 class="text-lg font-bold text-slate-800" id="pedidosBoardTitle">Quadro de Pedidos (E-commerce)</h3>
+                        <button id="adminClearPedidosBtn" onclick="window.clearPedidosHistory()" class="hidden text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-4 py-2 rounded-xl font-bold transition-all text-xs border border-rose-100 active:scale-95 items-center gap-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> Limpar Histórico
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[950px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold w-32">Data</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Produto Solicitado</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-center">Qtd.</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Observação</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-center">Status</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right">Ação Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pedidosTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">A carregar pedidos da nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-history" class="hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-10">
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm flex items-center gap-4 md:gap-5">
+                        <div class="w-12 h-12 md:w-14 md:h-14 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-100">
+                            <i data-lucide="calendar" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider truncate mb-1">Saídas de Hoje</p>
+                            <h3 id="stat-sales-today" class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm flex items-center gap-4 md:gap-5">
+                        <div class="w-12 h-12 md:w-14 md:h-14 bg-purple-50 text-purple-500 rounded-2xl flex items-center justify-center shrink-0 border border-purple-100">
+                            <i data-lucide="calendar-days" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider truncate mb-1">Últimos 7 Dias</p>
+                            <h3 id="stat-sales-week" class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-10">
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm">
+                        <h3 class="text-xs md:text-sm font-bold text-slate-800 mb-6 uppercase tracking-wider">Top Saídas (Hoje)</h3>
+                        <div class="relative h-48 md:h-64 w-full flex items-center justify-center">
+                            <canvas id="chartToday"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-100 shadow-sm">
+                        <h3 class="text-xs md:text-sm font-bold text-slate-800 mb-6 uppercase tracking-wider">Top Saídas (7 Dias)</h3>
+                        <div class="relative h-48 md:h-64 w-full flex items-center justify-center">
+                            <canvas id="chartWeek"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-5 bg-slate-50/50">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-slate-400"></i> Registo de Movimentações
+                            <span id="filteredTotalBadge" class="hidden bg-indigo-100 text-indigo-700 text-[10px] md:text-xs py-1 px-2.5 rounded-lg font-bold shadow-sm ml-2"></span>
+                        </h3>
+                        
+                        <div class="flex items-center gap-3 flex-wrap w-full xl:w-auto">
+                            <div class="relative w-full sm:w-56 mb-2 sm:mb-0">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                                <input type="text" id="historySearchInput" placeholder="Filtro rápido..." class="pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white text-slate-700">
+                            </div>
+
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                <input type="date" id="historyStartDate" class="p-2 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white text-slate-700 flex-1 sm:flex-none">
+                                <span class="text-slate-400 text-xs font-medium uppercase">Até</span>
+                                <input type="date" id="historyEndDate" class="p-2 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white text-slate-700 flex-1 sm:flex-none">
+                                <button onclick="clearHistoryFilter()" id="clearDateBtn" class="hidden p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 bg-white border border-slate-200 active:scale-95"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Data e Hora</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Produto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">SKU</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Categoria</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Colaborador</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right">Movimento</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">A sincronizar com a nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-inbound" class="hidden">
+                <div class="bg-white p-5 md:p-8 rounded-[1.5rem] border border-slate-100 shadow-sm mb-6 md:mb-10">
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="package-plus" class="text-indigo-500 w-5 h-5 md:w-6 md:h-6"></i>
+                        Registar Nova Entrada
+                    </h3>
+                    <form id="inboundForm" class="flex flex-col lg:flex-row gap-4 md:gap-5 lg:items-end bg-slate-50/50 p-4 md:p-5 rounded-2xl border border-slate-100">
+                        <div class="flex-1 w-full">
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Selecione o Produto *</label>
+                            <select required id="inboundProductId" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-white transition-colors font-medium appearance-none cursor-pointer text-base md:text-sm">
+                                <option value="">A carregar catálogo...</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 md:gap-5 w-full lg:w-auto">
+                            <div class="w-full sm:w-36 flex-1">
+                                <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Qtd *</label>
+                                <input type="number" required min="1" id="inboundQuantity" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm" placeholder="Ex: 50">
+                            </div>
+                            <div class="w-full sm:w-56 flex-1">
+                                <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Data e Hora *</label>
+                                <input type="datetime-local" required id="inboundDate" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" id="inboundSubmitBtn" class="w-full lg:w-auto px-6 md:px-8 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/25 whitespace-nowrap mt-2 lg:mt-0 hover:-translate-y-0.5 active:translate-y-0 text-sm md:text-base">
+                            Confirmar Entrada
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-lg font-bold text-slate-800">Histórico de Reposições</h3>
+                    </div>
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[750px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Data e Hora</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Produto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Colaborador</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right">Qtd.</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right w-24">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inboundTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="5" class="p-12 text-center text-slate-400 font-medium">A carregar histórico da nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-categories" class="hidden">
+                <div class="bg-white p-5 md:p-8 rounded-[1.5rem] border border-slate-100 shadow-sm mb-6 md:mb-10">
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="tags" class="text-emerald-500 w-5 h-5 md:w-6 md:h-6"></i>
+                        Gerir Categorias do Sistema
+                    </h3>
+                    <form id="categoryForm" onsubmit="window.saveNewCategory(event)" class="flex flex-col sm:flex-row gap-4 md:gap-5 bg-slate-50/50 p-4 md:p-5 rounded-2xl border border-slate-100 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nome da Nova Categoria *</label>
+                            <input type="text" required id="newCategoryName" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm" placeholder="Ex: Bobinas de Vinil">
+                        </div>
+                        <div class="w-full sm:w-48">
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Destino *</label>
+                            <select required id="newCategoryType" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm cursor-pointer">
+                                <option value="ambos">Ambos</option>
+                                <option value="ecommerce">Apenas E-commerce</option>
+                                <option value="insumos">Apenas Insumos</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="categorySubmitBtn" class="w-full sm:w-auto px-6 md:px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/25 whitespace-nowrap mt-2 sm:mt-0 hover:-translate-y-0.5 active:translate-y-0 text-sm md:text-base">
+                            Adicionar
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-lg font-bold text-slate-800">Categorias Registadas</h3>
+                    </div>
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[500px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Nome da Categoria</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Destino Sugerido</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right w-24">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoriesTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="3" class="p-12 text-center text-slate-400 font-medium">A carregar categorias da nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="hidden">
+                <div class="max-w-3xl mx-auto space-y-6">
+                    
+                    <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="p-5 md:p-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="sliders" class="w-4 h-4"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Regras de Negócio</h3>
+                        </div>
+                        <div class="p-5 md:p-6 sm:p-8">
+                            <div class="max-w-md">
+                                <label class="block text-sm font-bold text-slate-700 mb-3">Ponto de Encomenda (Estoque Baixo)</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="settingLowStock" value="10" min="1" class="w-28 p-3 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-800 font-bold text-center bg-slate-50 transition-colors text-base">
+                                    <span class="text-slate-500 font-medium text-sm md:text-base">unidades mínimas</span>
+                                </div>
+                                <p class="text-sm text-slate-500 mt-3 leading-relaxed">O painel emitirá alertas visuais automáticos quando os produtos atingirem este limite no inventário.</p>
+                            </div>
+                            <div class="mt-8 pt-6 border-t border-slate-100">
+                                <button id="saveSettingsBtn" onclick="window.saveSettings()" class="w-full sm:w-auto px-8 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-md hover:-translate-y-0.5 active:translate-y-0 text-sm md:text-base">
+                                    Salvar Alterações
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="p-5 md:p-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="download-cloud" class="w-4 h-4"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Exportação de Dados</h3>
+                        </div>
+                        <div class="p-5 md:p-6 sm:p-8 flex flex-col sm:flex-row gap-4">
+                            <button onclick="window.exportInventoryCSV()" class="flex items-center justify-center gap-3 px-4 md:px-6 py-4 bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold rounded-xl transition-all flex-1 text-sm shadow-sm group active:scale-95">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-500 group-hover:scale-110 transition-transform"></i>
+                                <span>Inventário Atual (.CSV)</span>
+                            </button>
+                            <button onclick="window.exportSalesCSV()" class="flex items-center justify-center gap-3 px-4 md:px-6 py-4 bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-bold rounded-xl transition-all flex-1 text-sm shadow-sm group active:scale-95">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-500 group-hover:scale-110 transition-transform"></i>
+                                <span>Histórico de Vendas (.CSV)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-[1.5rem] border border-rose-200 shadow-sm overflow-hidden">
+                        <div class="p-5 md:p-6 border-b border-rose-100 bg-rose-50/50 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="alert-octagon" class="w-4 h-4"></i></div>
+                            <h3 class="text-lg font-bold text-rose-800">Manutenção de Banco de Dados</h3>
+                        </div>
+                        <div class="p-5 md:p-6 sm:p-8">
+                            <p class="text-sm font-medium text-slate-600 mb-5 leading-relaxed">Atenção: Estas ações são destrutivas e apagam registos permanentemente da nuvem.</p>
+                            <button id="clearHistoryBtn" onclick="window.clearDatabaseHistory()" class="w-full sm:w-auto px-6 py-3.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white font-bold rounded-xl transition-all text-sm md:text-base shadow-sm active:scale-95">
+                                Apagar Históricos Antigos (Vendas e Entradas)
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="view-trash" class="hidden">
+                <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-5 md:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></div>
+                            Itens Arquivados
+                        </h3>
+                        <button onclick="window.emptyTrash()" class="w-full sm:w-auto flex items-center justify-center gap-2 text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-5 py-2.5 rounded-xl font-bold transition-all text-sm border border-rose-100 active:scale-95">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i> Esvaziar Permanentemente
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto pb-2">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold w-16">Foto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Produto</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">SKU</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold">Data de Exclusão</th>
+                                    <th class="px-5 md:px-6 py-4 font-semibold text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trashTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr><td colspan="5" class="p-12 text-center text-slate-400 font-medium">A carregar dados da nuvem...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div> 
+    
+    <div id="settingsPasswordModal" class="hidden fixed inset-0 bg-slate-900/60 z-[60] p-4 flex items-center justify-center transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-[95%] sm:w-full max-w-sm overflow-hidden flex flex-col border border-white/50 transform scale-95 transition-transform duration-300">
+            <form onsubmit="event.preventDefault(); window.submitSettingsPassword();">
+                <div class="p-6 md:p-8 text-center pb-5 md:pb-6">
+                    <div class="w-16 h-16 rounded-[1.5rem] bg-slate-100 text-slate-600 flex items-center justify-center mb-5 mx-auto border border-slate-200 shadow-inner">
+                        <i data-lucide="lock" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2 tracking-tight">Área Restrita</h3>
+                    <p class="text-slate-500 text-xs md:text-sm mb-6 font-medium">Insira a credencial de administração para aceder.</p>
+                    <input type="password" id="settingsPasswordInput" placeholder="Palavra-passe" required class="w-full p-4 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-center tracking-[0.3em] text-lg md:text-xl font-bold bg-slate-50 transition-colors text-base">
+                </div>
+                <div class="p-4 md:p-5 bg-slate-50 flex flex-col sm:flex-row gap-3 border-t border-slate-100">
+                    <button type="button" onclick="window.closeSettingsPasswordModal()" class="w-full px-5 py-3 md:py-3.5 text-slate-600 font-bold hover:bg-slate-200 rounded-xl transition-colors text-sm md:text-base border border-transparent">Cancelar</button>
+                    <button type="submit" class="w-full px-5 py-3 md:py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-all shadow-md text-sm md:text-base">Desbloquear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="bulkEditModal" class="hidden fixed inset-0 bg-slate-900/60 z-[70] p-4 flex items-center justify-center transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[90vh] border border-white/50 transform scale-95 transition-transform duration-300">
+            <div class="flex justify-between items-center p-5 md:p-6 lg:p-8 border-b border-slate-100 bg-slate-50/50 shrink-0">
+                <div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-800 tracking-tight">Edição Rápida de Estoque</h3>
+                    <p class="text-slate-500 text-xs md:text-sm mt-1 font-medium">Ajuste os detalhes e as quantidades de forma direta.</p>
+                </div>
+                <button onclick="closeBulkEditModal()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200 p-2 rounded-full transition-all active:scale-95"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <div class="p-5 md:p-6 lg:p-8 overflow-y-auto overflow-x-auto no-scrollbar flex-1">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100">
+                            <th class="py-3 px-2 font-semibold">Nome do Produto</th>
+                            <th class="py-3 px-2 font-semibold w-32">SKU</th>
+                            <th class="py-3 px-2 font-semibold w-40">Categoria</th>
+                            <th class="py-3 px-2 font-semibold text-center w-24">Qtd.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulkEditTableBody" class="divide-y divide-slate-50 text-sm">
+                        </tbody>
+                </table>
+            </div>
+            
+            <div class="p-5 md:p-6 lg:p-8 border-t border-slate-100 bg-slate-50 shrink-0 flex flex-col sm:flex-row justify-end gap-3">
+                <button type="button" onclick="closeBulkEditModal()" class="px-6 py-3.5 text-slate-600 font-bold hover:bg-slate-200 rounded-xl transition-colors text-sm md:text-base border border-transparent">Cancelar</button>
+                <button type="button" id="saveBulkEditBtn" onclick="saveBulkEdits()" class="px-8 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-md hover:-translate-y-0.5 text-sm md:text-base flex items-center justify-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i> Guardar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="productModal" class="hidden fixed inset-0 bg-slate-900/60 z-[60] p-4 flex items-center justify-center transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] border border-white/50 transform scale-95 transition-transform duration-300">
+            <div class="flex justify-between items-center p-5 md:p-6 lg:p-8 border-b border-slate-100 bg-slate-50/50">
+                <h3 id="modalTitle" class="text-xl md:text-2xl font-bold text-slate-800 tracking-tight">Novo Produto</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200 p-2 rounded-full transition-all active:scale-95"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <form id="productForm" class="p-5 md:p-6 lg:p-8 overflow-y-auto no-scrollbar">
+                <input type="hidden" id="itemId">
+                <div class="space-y-4 md:space-y-5">
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nome do Produto *</label>
+                        <input type="text" required id="itemName" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm" placeholder="Ex: Pizza 90x60"/>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Destino *</label>
+                            <select required id="itemType" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm cursor-pointer appearance-none">
+                                <option value="ecommerce">E-commerce</option>
+                                <option value="insumos">Insumos / Matéria Prima</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">SKU *</label>
+                            <input type="text" required id="itemSku" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm" placeholder="Ex: 01"/>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Categoria</label>
+                            <select id="itemCategory" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm cursor-pointer appearance-none">
+                                <option value="">Selecione uma categoria...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Quantidade *</label>
+                            <input type="number" required min="0" id="itemQuantity" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm"/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Fotografia</label>
+                        <input type="file" id="itemImageFile" accept="image/*" class="w-full text-sm text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:uppercase file:tracking-wider file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"/>
+                        <input type="hidden" id="itemImageData">
+                    </div>
+                    <div id="imagePreviewContainer" class="hidden mt-4 flex justify-center sm:justify-start">
+                        <img id="imagePreview" src="" alt="Pré-visualização" class="w-20 h-20 object-cover rounded-2xl border border-slate-200 shadow-sm">
+                    </div>
+                </div>
+                <div class="mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 sm:justify-end pt-5 md:pt-6 border-t border-slate-100">
+                    <button type="button" onclick="closeModal()" class="w-full sm:w-auto px-6 py-3.5 text-slate-600 font-bold hover:bg-slate-100 rounded-xl transition-colors order-2 sm:order-1 border border-transparent hover:border-slate-200 text-sm md:text-base">Cancelar</button>
+                    <button type="submit" id="submitBtn" class="w-full sm:w-auto px-8 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/30 order-1 sm:order-2 hover:-translate-y-0.5 text-sm md:text-base">Confirmar e Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editInboundModal" class="hidden fixed inset-0 bg-slate-900/60 z-[60] p-4 flex items-center justify-center transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-[95%] sm:w-full max-w-sm overflow-hidden flex flex-col border border-white/50 transform scale-95 transition-transform duration-300">
+            <div class="p-6 md:p-8 text-center pb-5 md:pb-6">
+                <div class="w-16 h-16 rounded-[1.5rem] bg-indigo-50 text-indigo-500 flex items-center justify-center mb-5 mx-auto border border-indigo-100 shadow-inner">
+                    <i data-lucide="edit-3" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2 tracking-tight">Editar Reposição</h3>
+                <p class="text-slate-500 text-xs md:text-sm mb-6 font-medium">Corrija a quantidade que entrou no estoque.</p>
+                
+                <form id="editInboundForm" class="space-y-4 text-left">
+                    <input type="hidden" id="editInboundId">
+                    <input type="hidden" id="editInboundProductId">
+                    <input type="hidden" id="editInboundOldQuantity">
+                    
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nova Quantidade Correta *</label>
+                        <input type="number" required min="0" id="editInboundNewQuantity" class="w-full p-4 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-bold text-center text-xl transition-colors">
+                    </div>
+                    
+                    <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="closeEditInboundModal()" class="w-full px-5 py-3.5 text-slate-600 font-bold hover:bg-slate-200 rounded-xl transition-colors text-sm md:text-base border border-transparent order-2 sm:order-1">Cancelar</button>
+                        <button type="submit" id="editInboundSubmitBtn" class="w-full px-5 py-3.5 bg-[#5C5CFF] hover:bg-[#4a4ae6] text-white font-bold rounded-xl transition-all shadow-md text-sm md:text-base hover:-translate-y-0.5 order-1 sm:order-2">Guardar Edição</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // =====================================================================
+        // MODAIS CUSTOMIZADOS (ALERTA E CONFIRMAÇÃO)
+        // =====================================================================
+        window.showCustomAlert = function(message, title = "Aviso", type = "info") {
+            const modal = document.getElementById('customAlertModal');
+            const titleEl = document.getElementById('customAlertTitle');
+            const msgEl = document.getElementById('customAlertMessage');
+            const iconBox = document.getElementById('customAlertIconBox');
+
+            titleEl.textContent = title;
+            msgEl.innerHTML = message;
+
+            iconBox.className = "w-16 h-16 rounded-[1.5rem] flex items-center justify-center mb-5 mx-auto border shadow-inner";
+
+            if (type === 'success') {
+                iconBox.classList.add('bg-emerald-50', 'text-emerald-500', 'border-emerald-100');
+                iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === 'error') {
+                iconBox.classList.add('bg-rose-50', 'text-rose-500', 'border-rose-100');
+                iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === 'warning') {
+                iconBox.classList.add('bg-amber-50', 'text-amber-500', 'border-amber-100');
+                iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else {
+                iconBox.classList.add('bg-indigo-50', 'text-indigo-500', 'border-indigo-100');
+                iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            modal.classList.remove('hidden');
+            
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            modal.querySelector('div').classList.remove('scale-95');
+        };
+
+        window.closeCustomAlert = function() {
+            const modal = document.getElementById('customAlertModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        };
+
+        window.showCustomConfirm = function(message, title = "Confirmação", type = "warning", confirmBtnText = "Confirmar") {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customConfirmModal');
+                const titleEl = document.getElementById('customConfirmTitle');
+                const msgEl = document.getElementById('customConfirmMessage');
+                const iconBox = document.getElementById('customConfirmIconBox');
+                const okBtn = document.getElementById('customConfirmOkBtn');
+                const cancelBtn = document.getElementById('customConfirmCancelBtn');
+
+                titleEl.textContent = title;
+                msgEl.innerHTML = message;
+                okBtn.textContent = confirmBtnText;
+
+                iconBox.className = "w-16 h-16 rounded-[1.5rem] flex items-center justify-center mb-5 mx-auto border shadow-inner";
+
+                if (type === 'danger') {
+                    iconBox.classList.add('bg-rose-50', 'text-rose-500', 'border-rose-100');
+                    iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                    okBtn.className = "w-full px-5 py-3.5 font-bold rounded-xl transition-all shadow-md order-1 sm:order-2 active:scale-95 text-white bg-rose-500 hover:bg-rose-600 text-sm md:text-base";
+                } else if (type === 'success') {
+                    iconBox.classList.add('bg-emerald-50', 'text-emerald-500', 'border-emerald-100');
+                    iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                    okBtn.className = "w-full px-5 py-3.5 font-bold rounded-xl transition-all shadow-md order-1 sm:order-2 active:scale-95 text-white bg-emerald-500 hover:bg-emerald-600 text-sm md:text-base";
+                } else { 
+                    iconBox.classList.add('bg-amber-50', 'text-amber-500', 'border-amber-100');
+                    iconBox.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                    okBtn.className = "w-full px-5 py-3.5 font-bold rounded-xl transition-all shadow-md order-1 sm:order-2 active:scale-95 text-white bg-[#5C5CFF] hover:bg-[#4a4ae6] text-sm md:text-base";
+                }
+
+                modal.classList.remove('hidden');
+                
+                void modal.offsetWidth;
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+
+                const handleOk = () => { close(); resolve(true); };
+                const handleCancel = () => { close(); resolve(false); };
+
+                const close = () => {
+                    modal.classList.add('opacity-0');
+                    modal.querySelector('div').classList.add('scale-95');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        okBtn.removeEventListener('click', handleOk);
+                        cancelBtn.removeEventListener('click', handleCancel);
+                    }, 300);
+                };
+
+                const newOkBtn = okBtn.cloneNode(true);
+                okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+                const newCancelBtn = cancelBtn.cloneNode(true);
+                cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+
+                newOkBtn.addEventListener('click', handleOk);
+                newCancelBtn.addEventListener('click', handleCancel);
+            });
+        };
+
+        // =====================================================================
+        // CREDENCIAIS DO FIREBASE
+        // =====================================================================
+        let firebaseConfig;
+        
+        if (typeof __firebase_config !== 'undefined') {
+            firebaseConfig = JSON.parse(__firebase_config);
+        } else {
+            firebaseConfig = {
+                apiKey: "AIzaSyCijL6_YvuxfHkq1reYFTFCBnjXmtLFYx0",
+                authDomain: "estoque-f3a5d.firebaseapp.com",
+                projectId: "estoque-f3a5d",
+                storageBucket: "estoque-f3a5d.firebasestorage.app",
+                messagingSenderId: "871622676222",
+                appId: "1:871622676222:web:3edc23e379223e90381faf"
+            };
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'e-stock-pro-1';
+
+        // =====================================================================
+        // VARIÁVEIS GLOBAIS DE ACESSO E DADOS
+        // =====================================================================
+        let currentUser = null;
+        let currentCollaborator = 'Anônimo';
+        let isAdmin = false; 
+
+        let inventory = [];
+        let salesHistory = [];
+        let inboundHistory = [];
+        let pedidosHistory = []; 
+        let trashItems = []; 
+        let systemCategories = []; 
+        
+        let searchTerm = '';
+        let selectedCategory = ''; 
+        let sortBy = 'manual'; 
+        
+        let currentView = 'ecommerce'; 
+        let currentInventoryTab = 'ecommerce'; 
+        let currentPedidosTab = 'ecommerce'; 
+        
+        let isSettingsUnlocked = false;
+        
+        let unsubInventory = null;
+        let unsubSales = null;
+        let unsubInbound = null;
+        let unsubPedidos = null; 
+        let unsubTrash = null;
+        let unsubCategories = null; 
+        let unsubSettings = null; // NOVO: Listener para sincronizar configurações
+        
+        let lowStockThreshold = 10; // Removido o localStorage. Agora vem da nuvem
+        
+        let chartTodayInstance = null;
+        let chartWeekInstance = null;
+        let sortableInstance = null;
+
+        const cloudStatus = document.getElementById('cloud-status');
+
+        // Cria os ícones estáticos no arranque
+        lucide.createIcons(); 
+
+        // =====================================================================
+        // LÓGICA DE LOGIN 
+        // =====================================================================
+        window.submitLogin = function() {
+            const nameInput = document.getElementById('loginName').value.trim();
+            const pwdInput = document.getElementById('loginPassword').value;
+
+            if (!nameInput) {
+                showCustomAlert("Por favor, digite o seu nome para continuar.", "Atenção", "warning");
+                return;
+            }
+
+            if (pwdInput === 'admin') {
+                isAdmin = true;
+                isSettingsUnlocked = true; 
+                completeLogin(nameInput, 'Administrador');
+            } else if (pwdInput === '1234') {
+                isAdmin = false;
+                completeLogin(nameInput, 'Colaborador');
+            } else {
+                showCustomAlert("A palavra-passe está incorreta. Tente novamente.", "Acesso Negado", "error");
+            }
+        };
+
+        function completeLogin(name, role) {
+            currentCollaborator = name;
+            
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appWrapper').classList.remove('hidden');
+            document.getElementById('appWrapper').classList.add('flex');
+            
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserRole').textContent = role;
+
+            applyRoleRestrictions();
+            initAuth();
+        }
+
+        function applyRoleRestrictions() {
+            const adminMenuSection = document.getElementById('adminMenuBlock');
+            const adminMenuIds = ['nav-categories', 'nav-settings', 'nav-trash'];
+            const adminBulkEditBtn = document.getElementById('adminBulkEditBtn');
+            const adminClearPedidosBtn = document.getElementById('adminClearPedidosBtn'); 
+
+            if (isAdmin) {
+                if(adminMenuSection) adminMenuSection.classList.remove('hidden');
+                adminMenuIds.forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('hidden'); });
+                if(adminBulkEditBtn) { adminBulkEditBtn.classList.remove('hidden'); adminBulkEditBtn.classList.add('flex'); }
+                if(adminClearPedidosBtn) { adminClearPedidosBtn.classList.remove('hidden'); adminClearPedidosBtn.classList.add('flex'); }
+            } else {
+                if(adminMenuSection) adminMenuSection.classList.add('hidden');
+                adminMenuIds.forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('hidden'); });
+                if(adminBulkEditBtn) { adminBulkEditBtn.classList.add('hidden'); adminBulkEditBtn.classList.remove('flex'); }
+                if(adminClearPedidosBtn) { adminClearPedidosBtn.classList.add('hidden'); adminClearPedidosBtn.classList.remove('flex'); }
+                
+                if (['categories', 'settings', 'trash'].includes(currentView)) {
+                    window.switchView('ecommerce');
+                }
+            }
+        }
+
+        window.logout = async function() {
+            if(await showCustomConfirm("Deseja terminar a sua sessão e sair do sistema?", "Terminar Sessão", "warning", "Sair do Sistema")) {
+                location.reload(); 
+            }
+        };
+
+        // =====================================================================
+        // NAVEGAÇÃO E DATABASE
+        // =====================================================================
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; 
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        };
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Erro na Autenticação:", error);
+                cloudStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3 h-3 text-rose-500"></i> <span class="text-rose-500">Erro Login</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                cloudStatus.innerHTML = `<i data-lucide="cloud" class="w-3 h-3 text-emerald-500"></i> <span class="text-emerald-500">Nuvem Ativa e Sincronizada</span>`;
+                lucide.createIcons();
+                setupDatabaseListeners();
+            }
+        });
+
+        function setupDatabaseListeners() {
+            if (unsubInventory) unsubInventory();
+            if (unsubSales) unsubSales();
+            if (unsubInbound) unsubInbound();
+            if (unsubPedidos) unsubPedidos(); 
+            if (unsubTrash) unsubTrash();
+            if (unsubCategories) unsubCategories(); 
+            if (unsubSettings) unsubSettings(); 
+
+            const inventoryRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory');
+            const salesRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales');
+            const inboundRef = collection(db, 'artifacts', appId, 'public', 'data', 'inbound');
+            const pedidosRef = collection(db, 'artifacts', appId, 'public', 'data', 'pedidos'); 
+            const trashRef = collection(db, 'artifacts', appId, 'public', 'data', 'trash');
+            const categoriesRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+
+            unsubInventory = onSnapshot(inventoryRef, (snapshot) => {
+                inventory = snapshot.docs.map(doc => doc.data());
+                updateApp();
+            }, (error) => console.error("Erro ao ler produtos:", error));
+
+            unsubSales = onSnapshot(salesRef, (snapshot) => {
+                salesHistory = snapshot.docs.map(doc => doc.data());
+                salesHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+                if (currentView === 'history') updateHistoryView();
+            }, (error) => console.error("Erro ao ler histórico:", error));
+
+            unsubInbound = onSnapshot(inboundRef, (snapshot) => {
+                inboundHistory = snapshot.docs.map(doc => doc.data());
+                inboundHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+                if (currentView === 'inbound') window.renderInboundView();
+            }, (error) => console.error("Erro ao ler entradas:", error));
+
+            unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+                pedidosHistory = snapshot.docs.map(doc => doc.data());
+                pedidosHistory.sort((a, b) => new Date(b.date) - new Date(a.date)); 
+                
+                const pendentes = pedidosHistory.filter(p => p.status === 'pendente').length;
+                const badge = document.getElementById('badgePedidos');
+                if(pendentes > 0) {
+                    badge.textContent = pendentes;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+
+                if (currentView === 'pedidos') window.renderPedidosView();
+            }, (error) => console.error("Erro ao ler pedidos:", error));
+
+            unsubTrash = onSnapshot(trashRef, (snapshot) => {
+                trashItems = snapshot.docs.map(doc => doc.data());
+                trashItems.sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
+                if (currentView === 'trash') window.renderTrashView();
+            }, (error) => console.error("Erro ao ler lixeira:", error));
+
+            unsubCategories = onSnapshot(categoriesRef, (snapshot) => {
+                systemCategories = snapshot.docs.map(doc => doc.data());
+                systemCategories.sort((a, b) => a.name.localeCompare(b.name));
+                
+                if (currentView === 'categories') window.renderCategoriesView();
+                window.updateCategoryDropdowns(); 
+            }, (error) => console.error("Erro ao ler categorias:", error));
+
+            unsubSettings = onSnapshot(settingsRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    lowStockThreshold = docSnap.data().lowStockThreshold || 10;
+                } else {
+                    lowStockThreshold = 10;
+                }
+                const lowStockInput = document.getElementById('settingLowStock');
+                if (lowStockInput) lowStockInput.value = lowStockThreshold;
+                updateApp();
+            }, (error) => console.error("Erro ao ler configurações:", error));
+        }
+
+        async function saveItemToCloud(item) {
+            if (!currentUser) throw new Error("Sem ligação à nuvem.");
+            const itemRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(item.id));
+            await setDoc(itemRef, item);
+        }
+
+        async function deleteItemFromCloud(id) {
+            if (!currentUser) throw new Error("Sem ligação à nuvem.");
+            const item = inventory.find(i => i.id === id);
+            
+            if (item) {
+                const trashRef = doc(db, 'artifacts', appId, 'public', 'data', 'trash', String(id));
+                await setDoc(trashRef, { ...item, deletedAt: new Date().toISOString() });
+                
+                const itemRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(id));
+                await deleteDoc(itemRef);
+            }
+        }
+
+        async function saveSaleToCloud(sale) {
+            if (!currentUser) throw new Error("Sem ligação à nuvem.");
+            const saleRef = doc(db, 'artifacts', appId, 'public', 'data', 'sales', String(sale.id));
+            await setDoc(saleRef, sale);
+        }
+
+        async function saveInboundToCloud(inbound) {
+            if (!currentUser) throw new Error("Sem ligação à nuvem.");
+            const inboundRef = doc(db, 'artifacts', appId, 'public', 'data', 'inbound', String(inbound.id));
+            await setDoc(inboundRef, inbound);
+        }
+
+        async function savePedidoToCloud(pedido) {
+            if (!currentUser) throw new Error("Sem ligação à nuvem.");
+            const pedidoRef = doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pedido.id));
+            await setDoc(pedidoRef, pedido);
+        }
+
+        const tableBody = document.getElementById('tableBody');
+        const historyTableBody = document.getElementById('historyTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter'); 
+        const sortFilter = document.getElementById('sortFilter');
+        const modal = document.getElementById('productModal');
+        const form = document.getElementById('productForm');
+        
+        window.openPedidosTabBasedOnCurrent = function() {
+            window.setPedidosTab(currentInventoryTab);
+            window.switchView('pedidos');
+        };
+
+        window.setPedidosTab = function(tab) {
+            currentPedidosTab = tab;
+            
+            const btnEco = document.getElementById('btnTabPedidosEcommerce');
+            const btnIns = document.getElementById('btnTabPedidosInsumos');
+            const subtitle = document.getElementById('pedidosSubtitle');
+            const boardTitle = document.getElementById('pedidosBoardTitle');
+            
+            if(tab === 'ecommerce') {
+                btnEco.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-indigo-600 shadow-sm";
+                btnIns.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50";
+                if(subtitle) subtitle.innerHTML = '<i data-lucide="shopping-bag" class="w-4 h-4 inline mr-1 text-indigo-500"></i> Selecione produtos de E-commerce';
+                if(boardTitle) boardTitle.textContent = "Quadro de Pedidos (E-commerce)";
+            } else {
+                btnIns.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-amber-600 shadow-sm";
+                btnEco.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50";
+                if(subtitle) subtitle.innerHTML = '<i data-lucide="boxes" class="w-4 h-4 inline mr-1 text-amber-500"></i> Selecione materiais de Insumos';
+                if(boardTitle) boardTitle.textContent = "Quadro de Pedidos (Insumos)";
+            }
+            lucide.createIcons();
+            
+            if (currentView === 'pedidos') {
+                window.renderPedidosView();
+            }
+        };
+
+        window.switchView = function(view) {
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebarOverlay').classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            if (view === 'settings') {
+                document.getElementById('settingLowStock').value = lowStockThreshold; 
+                if (!isSettingsUnlocked) {
+                    const passModal = document.getElementById('settingsPasswordModal');
+                    document.getElementById('settingsPasswordInput').value = '';
+                    passModal.classList.remove('hidden');
+                    void passModal.offsetWidth;
+                    passModal.classList.remove('opacity-0');
+                    passModal.querySelector('div').classList.remove('scale-95');
+                    
+                    setTimeout(() => {
+                        document.getElementById('settingsPasswordInput').focus();
+                    }, 100);
+                    return; 
+                }
+            }
+
+            if (view === 'ecommerce' || view === 'insumos') {
+                if (currentInventoryTab !== view) {
+                    searchTerm = '';
+                    if(document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
+                    selectedCategory = '';
+                    if(document.getElementById('categoryFilter')) document.getElementById('categoryFilter').value = '';
+                }
+                currentInventoryTab = view;
+                currentView = 'inventory'; 
+            } else {
+                currentView = view;
+            }
+
+            const allDOMViews = ['inventory', 'history', 'inbound', 'pedidos', 'categories', 'settings', 'trash'];
+            
+            allDOMViews.forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (v === currentView) {
+                    if(el) el.classList.remove('hidden');
+                } else {
+                    if(el) el.classList.add('hidden');
+                }
+            });
+
+            const allNavLinks = ['ecommerce', 'insumos', 'history', 'inbound', 'pedidos', 'categories', 'settings', 'trash'];
+            allNavLinks.forEach(n => {
+                const nav = document.getElementById('nav-' + n);
+                if(nav) {
+                    if (n === view) {
+                        nav.className = n === 'pedidos' 
+                            ? "flex items-center justify-between bg-indigo-50 text-indigo-600 border border-indigo-100 px-4 py-3.5 rounded-xl font-bold transition-all shadow-sm"
+                            : "flex items-center gap-3 bg-indigo-50 text-indigo-600 border border-indigo-100 px-4 py-3.5 rounded-xl font-bold transition-all shadow-sm";
+                    } else {
+                        nav.className = n === 'pedidos'
+                            ? "flex items-center justify-between hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent"
+                            : "flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent";
+                    }
+                }
+            });
+
+            const pageTitle = document.getElementById('pageTitle');
+            const pageSubtitle = document.getElementById('pageSubtitle');
+            const headerActions = document.getElementById('headerActions');
+
+            if (view === 'ecommerce') {
+                pageTitle.textContent = "Estoque E-commerce";
+                pageSubtitle.textContent = "Gestão de produtos para venda na loja.";
+                headerActions.classList.remove('hidden');
+                updateApp();
+            } else if (view === 'insumos') {
+                pageTitle.textContent = "Insumos e Estoque";
+                pageSubtitle.textContent = "Gestão de matéria-prima e materiais internos.";
+                headerActions.classList.remove('hidden');
+                updateApp();
+            } else if (view === 'history') {
+                pageTitle.textContent = "Dashboard de Movimentações";
+                pageSubtitle.textContent = "Analise o desempenho e a saída de produtos.";
+                headerActions.classList.add('hidden');
+                updateHistoryView();
+            } else if (view === 'inbound') {
+                pageTitle.textContent = "Entradas e Reposição";
+                pageSubtitle.textContent = "Registe a quantidade de produtos para atualizar ao estoque.";
+                headerActions.classList.add('hidden');
+                window.renderInboundView();
+            } else if (view === 'pedidos') {
+                pageTitle.textContent = "Pedidos da Equipe";
+                pageSubtitle.textContent = "Acompanhe e solicite produtos conforme a aba selecionada.";
+                headerActions.classList.add('hidden');
+                window.renderPedidosView(); 
+            } else if (view === 'categories') {
+                pageTitle.textContent = "Categorias";
+                pageSubtitle.textContent = "Organize a sua vitrine de produtos.";
+                headerActions.classList.add('hidden');
+                window.renderCategoriesView();
+            } else if (view === 'settings') {
+                pageTitle.textContent = "Configurações do Sistema";
+                pageSubtitle.textContent = "Personalize as regras da sua aplicação.";
+                headerActions.classList.add('hidden');
+            } else if (view === 'trash') {
+                pageTitle.textContent = "Lixeira";
+                pageSubtitle.textContent = "Recupere ou elimine produtos arquivados.";
+                headerActions.classList.add('hidden');
+                window.renderTrashView(); 
+            }
+        };
+
+        window.submitSettingsPassword = function() {
+            const pwdInput = document.getElementById('settingsPasswordInput').value;
+            if (pwdInput === ADMIN_PASSWORD) {
+                isSettingsUnlocked = true;
+                window.closeSettingsPasswordModal();
+                window.switchView('settings');
+            } else {
+                showCustomAlert("A palavra-passe inserida está incorreta.", "Acesso Negado", "error");
+                document.getElementById('settingsPasswordInput').value = '';
+            }
+        };
+
+        window.closeSettingsPasswordModal = function() {
+            const passModal = document.getElementById('settingsPasswordModal');
+            passModal.classList.add('opacity-0');
+            passModal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                passModal.classList.add('hidden');
+            }, 300);
+            if(currentView !== 'settings') window.switchView(currentView); 
+        };
+
+        window.openModal = function(id = null) {
+            const title = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const itemImageFile = document.getElementById('itemImageFile');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            
+            itemImageFile.value = '';
+            
+            if (id) {
+                const item = inventory.find(i => i.id === id);
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('itemName').value = item.name || '';
+                document.getElementById('itemSku').value = item.sku || '';
+                document.getElementById('itemType').value = item.type || 'ecommerce';
+                window.updateCategoryDropdowns(); 
+                document.getElementById('itemCategory').value = item.category || '';
+                document.getElementById('itemQuantity').value = item.quantity;
+                document.getElementById('itemImageData').value = item.image || '';
+                
+                if (item.image) {
+                    imagePreview.src = item.image;
+                    imagePreviewContainer.classList.remove('hidden');
+                } else {
+                    imagePreviewContainer.classList.add('hidden');
+                }
+                title.textContent = 'Editar Produto';
+                submitBtn.textContent = 'Guardar Alterações';
+            } else {
+                form.reset();
+                document.getElementById('itemId').value = '';
+                document.getElementById('itemImageData').value = '';
+                document.getElementById('itemType').value = currentInventoryTab; 
+                window.updateCategoryDropdowns(); 
+                imagePreviewContainer.classList.add('hidden');
+                title.textContent = 'Novo Produto';
+                submitBtn.textContent = 'Confirmar Registo';
+            }
+            
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            modal.querySelector('div').classList.remove('scale-95');
+        };
+
+        window.closeModal = function() {
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                form.reset();
+                document.getElementById('itemId').value = '';
+                document.getElementById('itemImageData').value = '';
+                document.getElementById('imagePreviewContainer').classList.add('hidden');
+            }, 300);
+        };
+
+        window.openDeleteModal = async function(id) {
+            if (await showCustomConfirm("Deseja arquivar este produto?<br>Poderá recuperá-lo na Lixeira mais tarde se necessário.", "Remover Item", "warning", "Mover para Lixeira")) {
+                try {
+                    await deleteItemFromCloud(id);
+                    showCustomAlert("Produto movido para a lixeira com sucesso.", "Item Arquivado", "success");
+                } catch (error) {
+                    console.error("Erro ao arquivar:", error);
+                    showCustomAlert("Erro ao arquivar:<br>" + error.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.openBulkEditModal = function() {
+            const activeInv = getActiveInventory();
+            const tbody = document.getElementById('bulkEditTableBody');
+            
+            if (activeInv.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-500 font-medium">Nenhum produto encontrado nesta categoria.</td></tr>';
+            } else {
+                const filtered = activeInv.filter(item => {
+                    const safeName = (item.name || '').toLowerCase();
+                    const safeSku = (item.sku || '').toLowerCase();
+                    const safeCategory = (item.category || '').toLowerCase();
+                    const searchLower = searchTerm.toLowerCase();
+
+                    const matchesSearch = safeName.includes(searchLower) ||
+                                          safeSku.includes(searchLower) ||
+                                          safeCategory.includes(searchLower);
+
+                    const matchesCategory = selectedCategory === '' || item.category === selectedCategory;
+                    
+                    return matchesSearch && matchesCategory;
+                });
+
+                if(filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-500 font-medium">Nenhum produto nos filtros atuais.</td></tr>';
+                } else {
+                    tbody.innerHTML = filtered.map(item => `
+                        <tr class="hover:bg-slate-50/50 transition-colors border-b border-slate-50" data-id="${item.id}">
+                            <td class="py-2 px-2">
+                                <input type="text" class="bulk-name-input w-full p-2.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-sm" value="${item.name || ''}" placeholder="Nome do Produto">
+                            </td>
+                            <td class="py-2 px-2">
+                                <input type="text" class="bulk-sku-input w-full p-2.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-sm" value="${item.sku || ''}" placeholder="SKU">
+                            </td>
+                            <td class="py-2 px-2">
+                                <input type="text" class="bulk-cat-input w-full p-2.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-sm" value="${item.category || ''}" placeholder="Categoria">
+                            </td>
+                            <td class="py-2 px-2 text-right">
+                                <input type="number" min="0" class="bulk-qty-input w-full p-2.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-bold text-center transition-colors text-sm shadow-inner" value="${item.quantity}">
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+            
+            const bModal = document.getElementById('bulkEditModal');
+            bModal.classList.remove('hidden');
+            void bModal.offsetWidth;
+            bModal.classList.remove('opacity-0');
+            bModal.querySelector('div').classList.remove('scale-95');
+        };
+
+        window.closeBulkEditModal = function() {
+            const bModal = document.getElementById('bulkEditModal');
+            bModal.classList.add('opacity-0');
+            bModal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                bModal.classList.add('hidden');
+            }, 300);
+        };
+
+        window.saveBulkEdits = async function() {
+            const btn = document.getElementById('saveBulkEditBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> A guardar...';
+            btn.disabled = true;
+
+            try {
+                const rows = document.querySelectorAll('#bulkEditTableBody tr[data-id]');
+                const updates = [];
+
+                rows.forEach(row => {
+                    const id = parseInt(row.getAttribute('data-id'));
+                    const newName = row.querySelector('.bulk-name-input').value;
+                    const newSku = row.querySelector('.bulk-sku-input').value;
+                    const newCat = row.querySelector('.bulk-cat-input').value;
+                    const newQty = parseInt(row.querySelector('.bulk-qty-input').value);
+                    
+                    const item = inventory.find(i => i.id === id);
+                    
+                    if (item) {
+                        const qtyToSave = isNaN(newQty) ? 0 : newQty;
+                        if (item.name !== newName || item.sku !== newSku || item.category !== newCat || item.quantity !== qtyToSave) {
+                            updates.push({ ...item, name: newName, sku: newSku, category: newCat, quantity: qtyToSave });
+                        }
+                    }
+                });
+
+                if (updates.length > 0) {
+                    for (const updatedItem of updates) {
+                        await saveItemToCloud(updatedItem);
+                    }
+                    showCustomAlert(`<b>${updates.length}</b> produto(s) atualizado(s) com sucesso!`, "Sucesso", "success");
+                }
+                
+                window.closeBulkEditModal();
+            } catch (error) {
+                console.error("Erro na edição em massa:", error);
+                showCustomAlert("Erro ao guardar edições:<br>" + error.message, "Erro", "error");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        window.recordSale = async function(id) {
+            const item = inventory.find(i => i.id === id);
+            if (item && item.quantity > 0) {
+                try {
+                    const updatedItem = { ...item, quantity: item.quantity - 1 };
+                    await saveItemToCloud(updatedItem);
+                    
+                    const saleRecord = {
+                        id: Date.now(),
+                        productId: item.id,
+                        name: item.name || '',
+                        sku: item.sku || '',
+                        category: item.category || '',
+                        quantity: 1,
+                        date: new Date().toISOString(),
+                        collaborator: currentCollaborator 
+                    };
+                    await saveSaleToCloud(saleRecord);
+                } catch (error) {
+                    console.error("Erro ao registar venda:", error);
+                    showCustomAlert("Erro ao registar venda:<br>" + error.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.clearHistoryFilter = function() {
+            document.getElementById('historyStartDate').value = '';
+            document.getElementById('historyEndDate').value = '';
+            document.getElementById('historySearchInput').value = '';
+            document.getElementById('clearDateBtn').classList.add('hidden');
+            updateHistoryView();
+        };
+
+        // =====================================================================
+        // APAGAR HISTÓRICO DE PEDIDOS (ADMIN)
+        // =====================================================================
+        window.clearPedidosHistory = async function() {
+            if (!isAdmin) return;
+            if (pedidosHistory.length === 0) {
+                showCustomAlert("Não há pedidos registados no histórico para limpar.", "Histórico Vazio", "warning");
+                return;
+            }
+            
+            if (await showCustomConfirm("Tem a certeza que deseja apagar todo o histórico de pedidos?<br>Esta ação apagará os registos passados (impressos e recusados) e <b>não pode ser desfeita.</b>", "Limpar Histórico de Pedidos", "danger", "Sim, Limpar")) {
+                const btn = document.getElementById('adminClearPedidosBtn');
+                const originalText = btn.innerHTML;
+                
+                try {
+                    btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> A limpar...';
+                    btn.disabled = true;
+
+                    for (const pedido of pedidosHistory) {
+                        const pedidoRef = doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pedido.id));
+                        await deleteDoc(pedidoRef);
+                    }
+                    
+                    showCustomAlert("O histórico de pedidos foi limpo com sucesso.", "Limpeza Concluída", "success");
+                } catch(err) {
+                    showCustomAlert("Erro ao limpar pedidos:<br>" + err.message, "Erro", "error");
+                } finally {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            }
+        };
+        
+        // =====================================================================
+        // LIXEIRA, CONFIGURAÇÕES E EXPORTAÇÃO
+        // =====================================================================
+        window.renderTrashView = function() {
+            const tbody = document.getElementById('trashTableBody');
+            
+            if (trashItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-12 text-center text-slate-400 font-medium">A lixeira está vazia.</td></tr>';
+            } else {
+                tbody.innerHTML = trashItems.map(item => {
+                    const dateObj = new Date(item.deletedAt);
+                    const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                    
+                    let imageHTML = item.image 
+                        ? `<img src="${item.image}" alt="${item.name || 'Sem nome'}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-sm" />`
+                        : `<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shadow-sm"><i data-lucide="image" class="w-5 h-5"></i></div>`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                            <td class="px-5 md:px-6 py-4">${imageHTML}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${item.name || 'Sem nome'}</td>
+                            <td class="px-5 md:px-6 py-4 text-slate-500 font-medium">${item.sku || '-'}</td>
+                            <td class="px-5 md:px-6 py-4 text-slate-500">${formattedDate}</td>
+                            <td class="px-5 md:px-6 py-4 text-right whitespace-nowrap">
+                                <button onclick="window.restoreFromTrash(${item.id})" class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all mr-2" title="Restaurar Produto">
+                                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="window.permanentlyDelete(${item.id})" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all" title="Excluir Permanentemente">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons({ root: document.getElementById('trashTableBody') });
+        };
+
+        window.restoreFromTrash = async function(id) {
+            if (!currentUser) return;
+            const item = trashItems.find(i => i.id === id);
+            if (item) {
+                try {
+                    const { deletedAt, ...originalItem } = item;
+                    const itemRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(id));
+                    await setDoc(itemRef, originalItem);
+                    
+                    const trashRef = doc(db, 'artifacts', appId, 'public', 'data', 'trash', String(id));
+                    await deleteDoc(trashRef);
+                } catch(err) {
+                    showCustomAlert("Erro ao restaurar:<br>" + err.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.permanentlyDelete = async function(id) {
+            if (!currentUser) return;
+            if (await showCustomConfirm("Este produto será apagado permanentemente da base de dados.<br>Deseja continuar?", "Excluir Permanentemente", "danger", "Sim, Excluir")) {
+                try {
+                    const trashRef = doc(db, 'artifacts', appId, 'public', 'data', 'trash', String(id));
+                    await deleteDoc(trashRef);
+                } catch(err) {
+                    showCustomAlert("Erro ao excluir permanentemente:<br>" + err.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.emptyTrash = async function() {
+            if (!currentUser || trashItems.length === 0) return;
+            if (await showCustomConfirm("Tem a certeza que deseja esvaziar toda a lixeira?<br>Esta ação não pode ser desfeita.", "Esvaziar Lixeira", "danger", "Esvaziar Agora")) {
+                try {
+                    for (const item of trashItems) {
+                        const trashRef = doc(db, 'artifacts', appId, 'public', 'data', 'trash', String(item.id));
+                        await deleteDoc(trashRef);
+                    }
+                } catch(err) {
+                    showCustomAlert("Erro ao esvaziar lixeira:<br>" + err.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.saveSettings = async function() {
+            const btn = document.getElementById('saveSettingsBtn');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline"></i> A guardar...';
+                btn.disabled = true;
+
+                const lowStockInput = document.getElementById('settingLowStock').value;
+                const newThreshold = parseInt(lowStockInput) || 10;
+                
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await setDoc(settingsRef, { lowStockThreshold: newThreshold }, { merge: true });
+                
+                showCustomAlert("As preferências do sistema foram guardadas na nuvem com sucesso.", "Configurações Atualizadas", "success");
+            } catch(err) {
+                console.error("Erro ao salvar configurações:", err);
+                showCustomAlert("Erro ao salvar configurações na nuvem:<br>" + err.message, "Erro", "error");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        function downloadCSV(csvContent, filename) {
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' }); 
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.exportInventoryCSV = function() {
+            if (inventory.length === 0) {
+                showCustomAlert("Não existem produtos no inventário para exportar.", "Inventário Vazio", "warning");
+                return;
+            }
+            let csvContent = "Nome,SKU,Categoria,Destino,Estoque,Estado\n";
+            inventory.forEach(item => {
+                let status = item.quantity === 0 ? "Esgotado" : (item.quantity <= lowStockThreshold ? "Estoque Baixo" : "Em Estoque");
+                let destino = item.type === 'insumos' ? "Insumos" : "E-commerce";
+                let row = `"${item.name || ''}","${item.sku || ''}","${item.category || ''}","${destino}",${item.quantity},"${status}"`;
+                csvContent += row + "\n";
+            });
+            downloadCSV(csvContent, "estoque_atual.csv");
+        };
+
+        window.exportSalesCSV = function() {
+            if (salesHistory.length === 0) {
+                showCustomAlert("Não há histórico de saídas registado para exportar.", "Histórico Vazio", "warning");
+                return;
+            }
+            let csvContent = "Data,Hora,Produto,SKU,Categoria,Colaborador,Quantidade\n";
+            salesHistory.forEach(sale => {
+                const dateObj = new Date(sale.date);
+                const dateStr = dateObj.toLocaleDateString('pt-PT');
+                const timeStr = dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                const colab = sale.collaborator || 'Sistema';
+                let row = `"${dateStr}","${timeStr}","${sale.name || ''}","${sale.sku || ''}","${sale.category || ''}","${colab}",${sale.quantity}`;
+                csvContent += row + "\n";
+            });
+            downloadCSV(csvContent, "historico_vendas.csv");
+        };
+
+        window.clearDatabaseHistory = async function() {
+            if (!currentUser) {
+                showCustomAlert("Precisa estar conectado à nuvem para realizar esta ação.", "Sem Ligação", "error");
+                return;
+            }
+            
+            if (await showCustomConfirm("ATENÇÃO: Esta ação é IRREVERSÍVEL.<br><br>Deseja mesmo apagar todo o histórico de vendas e de entradas da nuvem?<br>(O seu estoque atual de produtos não será alterado).", "Purgar Dados do Sistema", "danger", "Sim, Apagar Tudo")) {
+                const btn = document.getElementById('clearHistoryBtn');
+                const originalText = btn.textContent;
+                
+                try {
+                    btn.textContent = "A purgar dados...";
+                    btn.disabled = true;
+
+                    for (const sale of salesHistory) {
+                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sales', String(sale.id));
+                        await deleteDoc(ref);
+                    }
+                    for (const inbound of inboundHistory) {
+                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'inbound', String(inbound.id));
+                        await deleteDoc(ref);
+                    }
+                    
+                    showCustomAlert("Todos os registos históricos foram apagados com sucesso.", "Limpeza Concluída", "success");
+                } catch (error) {
+                    console.error("Erro:", error);
+                    showCustomAlert("Erro ao processar purga:<br>" + error.message, "Erro Crítico", "error");
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            }
+        };
+
+        // =====================================================================
+        // EVENTOS GERAIS DO FORMULÁRIO DE PRODUTO
+        // =====================================================================
+        document.getElementById('itemImageFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const itemImageData = document.getElementById('itemImageData');
+
+            if (file) {
+                if (file.size > 800 * 1024) { 
+                    showCustomAlert("Aviso: A fotografia inserida é muito pesada.<br>Recomendamos o uso de imagens até 500kb para garantir a performance ideal.", "Ficheiro Pesado", "warning");
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    itemImageData.value = e.target.result; 
+                    imagePreview.src = e.target.result;    
+                    imagePreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                itemImageData.value = '';
+                imagePreviewContainer.classList.add('hidden');
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = "A processar...";
+            submitBtn.disabled = true;
+
+            try {
+                const idVal = document.getElementById('itemId').value;
+                const newItem = {
+                    id: idVal ? parseInt(idVal) : Date.now(),
+                    name: document.getElementById('itemName').value,
+                    sku: document.getElementById('itemSku').value,
+                    category: document.getElementById('itemCategory').value,
+                    type: document.getElementById('itemType').value, 
+                    quantity: parseInt(document.getElementById('itemQuantity').value) || 0,
+                    image: document.getElementById('itemImageData').value
+                };
+
+                if (newItem.image && newItem.image.length > 1000000) {
+                    throw new Error("A imagem excede 1MB. Use uma versão mais leve.");
+                }
+
+                await saveItemToCloud(newItem);
+                window.closeModal();
+            } catch (error) {
+                console.error("Erro ao guardar:", error);
+                showCustomAlert("Erro ao guardar dados:<br>" + error.message, "Erro", "error");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderTable();
+        });
+
+        if (categoryFilter) {
+            categoryFilter.addEventListener('change', (e) => {
+                selectedCategory = e.target.value;
+                renderTable();
+            });
+        }
+
+        if (sortFilter) {
+            sortFilter.addEventListener('change', (e) => {
+                sortBy = e.target.value;
+                renderTable();
+            });
+        }
+
+        document.getElementById('historyStartDate').addEventListener('change', handleHistoryFilterChange);
+        document.getElementById('historyEndDate').addEventListener('change', handleHistoryFilterChange);
+        document.getElementById('historySearchInput').addEventListener('input', handleHistoryFilterChange);
+
+        function handleHistoryFilterChange() {
+            if (document.getElementById('historyStartDate').value || document.getElementById('historyEndDate').value || document.getElementById('historySearchInput').value) {
+                document.getElementById('clearDateBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('clearDateBtn').classList.add('hidden');
+            }
+            updateHistoryView();
+        }
+
+        function getLocalYYYYMMDD(isoString) {
+            const d = new Date(isoString);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function updateHistoryView() {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfWeek = startOfToday - (7 * 24 * 60 * 60 * 1000); 
+
+            let salesTodayCount = 0;
+            let salesWeekCount = 0;
+
+            salesHistory.forEach(sale => {
+                const saleTime = new Date(sale.date).getTime();
+                if (saleTime >= startOfToday) salesTodayCount += sale.quantity;
+                if (saleTime >= startOfWeek) salesWeekCount += sale.quantity;
+            });
+
+            document.getElementById('stat-sales-today').textContent = salesTodayCount;
+            document.getElementById('stat-sales-week').textContent = salesWeekCount;
+
+            let filteredHistory = salesHistory;
+            const startVal = document.getElementById('historyStartDate').value;
+            const endVal = document.getElementById('historyEndDate').value;
+            const searchVal = document.getElementById('historySearchInput').value.toLowerCase();
+            
+            if (startVal || endVal || searchVal) {
+                filteredHistory = salesHistory.filter(sale => {
+                    const saleDate = getLocalYYYYMMDD(sale.date);
+                    let isValid = true;
+                    
+                    if (startVal) isValid = isValid && (saleDate >= startVal);
+                    if (endVal) isValid = isValid && (saleDate <= endVal);
+                    
+                    if (searchVal) {
+                        const safeName = (sale.name || '').toLowerCase();
+                        const safeSku = (sale.sku || '').toLowerCase();
+                        const safeCat = (sale.category || '').toLowerCase();
+                        
+                        const matchName = safeName.includes(searchVal);
+                        const matchSku = safeSku.includes(searchVal);
+                        const matchCategory = safeCat.includes(searchVal);
+                        
+                        isValid = isValid && (matchName || matchSku || matchCategory);
+                    }
+                    
+                    return isValid;
+                });
+            }
+
+            const filteredTotalBadge = document.getElementById('filteredTotalBadge');
+            const totalInPeriod = filteredHistory.reduce((sum, sale) => sum + sale.quantity, 0);
+
+            if (startVal || endVal || searchVal) {
+                filteredTotalBadge.textContent = `${totalInPeriod} itens neste filtro`;
+                filteredTotalBadge.classList.remove('hidden');
+            } else {
+                filteredTotalBadge.classList.add('hidden');
+            }
+
+            if (filteredHistory.length === 0) {
+                const msg = (startVal || endVal || searchVal) ? "Sem resultados neste filtro." : "Não há saídas registadas.";
+                historyTableBody.innerHTML = `<tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">${msg}</td></tr>`;
+            } else {
+                historyTableBody.innerHTML = filteredHistory.map(sale => {
+                    const dateObj = new Date(sale.date);
+                    const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                    const colabNome = sale.collaborator ? sale.collaborator : 'Sistema';
+                    
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                            <td class="px-5 md:px-6 py-4 text-sm text-slate-500">${formattedDate}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${sale.name || 'Sem nome'}</td>
+                            <td class="px-5 md:px-6 py-4 text-sm text-slate-500 font-medium">${sale.sku || '-'}</td>
+                            <td class="px-5 md:px-6 py-4 text-sm text-slate-500">${sale.category || '-'}</td>
+                            <td class="px-5 md:px-6 py-4 font-semibold text-indigo-600/80 text-sm">${colabNome}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-rose-500 text-right">- ${sale.quantity}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons({ root: document.getElementById('historyTableBody') });
+            
+            if (currentView === 'history') {
+                window.renderCharts();
+            }
+        }
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#94a3b8';
+
+        window.renderCharts = function() {
+            const ctxToday = document.getElementById('chartToday');
+            const ctxWeek = document.getElementById('chartWeek');
+            
+            if (!ctxToday || !ctxWeek) return;
+
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfWeek = startOfToday - (7 * 24 * 60 * 60 * 1000);
+
+            const todayData = {};
+            const weekData = {};
+
+            salesHistory.forEach(sale => {
+                const saleTime = new Date(sale.date).getTime();
+                const safeName = sale.name || 'Sem nome';
+                
+                if (saleTime >= startOfToday) {
+                    todayData[safeName] = (todayData[safeName] || 0) + sale.quantity;
+                }
+                if (saleTime >= startOfWeek) {
+                    weekData[safeName] = (weekData[safeName] || 0) + sale.quantity;
+                }
+            });
+
+            const topToday = Object.entries(todayData).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const topWeek = Object.entries(weekData).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            if (chartTodayInstance) chartTodayInstance.destroy();
+            
+            const chartOptions = { 
+                maintainAspectRatio: false, 
+                cutout: '75%',
+                plugins: { 
+                    legend: { position: 'right', labels: { usePointStyle: true, padding: 20, font: { weight: '600' } } } 
+                } 
+            };
+
+            if (topToday.length === 0) {
+                chartTodayInstance = new Chart(ctxToday, {
+                    type: 'doughnut',
+                    data: { labels: ['Sem dados'], datasets: [{ data: [1], backgroundColor: ['#f1f5f9'], borderWidth: 0 }] },
+                    options: { ...chartOptions, plugins: { tooltip: { enabled: false }, legend: { display: false } } }
+                });
+            } else {
+                chartTodayInstance = new Chart(ctxToday, {
+                    type: 'doughnut',
+                    data: {
+                        labels: topToday.map(d => d[0].length > 15 ? d[0].substring(0,15) + '...' : d[0]),
+                        datasets: [{
+                            data: topToday.map(d => d[1]),
+                            backgroundColor: ['#F5A623', '#FF7A45', '#5C5CFF', '#00BFA5', '#A78BFA'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            if (chartWeekInstance) chartWeekInstance.destroy();
+
+            if (topWeek.length === 0) {
+                chartWeekInstance = new Chart(ctxWeek, {
+                    type: 'doughnut',
+                    data: { labels: ['Sem dados'], datasets: [{ data: [1], backgroundColor: ['#f1f5f9'], borderWidth: 0 }] },
+                    options: { ...chartOptions, plugins: { tooltip: { enabled: false }, legend: { display: false } } }
+                });
+            } else {
+                chartWeekInstance = new Chart(ctxWeek, {
+                    type: 'doughnut',
+                    data: {
+                        labels: topWeek.map(d => d[0].length > 15 ? d[0].substring(0,15) + '...' : d[0]),
+                        datasets: [{
+                            data: topWeek.map(d => d[1]),
+                            backgroundColor: ['#F5A623', '#FF7A45', '#5C5CFF', '#00BFA5', '#A78BFA'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+        };
+
+        function getActiveInventory() {
+            let items = inventory.filter(item => (item.type || 'ecommerce') === currentInventoryTab);
+            
+            // LÓGICA DE ORDENAÇÃO
+            items.sort((a, b) => {
+                if (sortBy === 'manual') {
+                    const orderA = a.order !== undefined ? a.order : -a.id;
+                    const orderB = b.order !== undefined ? b.order : -b.id;
+                    return orderA - orderB;
+                } else if (sortBy === 'category') {
+                    const catA = (a.category || '').toLowerCase();
+                    const catB = (b.category || '').toLowerCase();
+                    if (catA < catB) return -1;
+                    if (catA > catB) return 1;
+                    const nameA = (a.name || '').toLowerCase();
+                    const nameB = (b.name || '').toLowerCase();
+                    return nameA.localeCompare(nameB);
+                } else if (sortBy === 'name') {
+                    const nameA = (a.name || '').toLowerCase();
+                    const nameB = (b.name || '').toLowerCase();
+                    return nameA.localeCompare(nameB);
+                }
+            });
+
+            return items;
+        }
+
+        function updateCategoryFilter() {
+            const activeInv = getActiveInventory();
+            const categories = [...new Set(
+                activeInv.map(item => item.category)
+                         .filter(c => c && typeof c === 'string' && c.trim() !== '')
+            )].sort();
+            
+            const select = document.getElementById('categoryFilter');
+            if (!select) return;
+            
+            const currentVal = selectedCategory;
+            
+            let options = '<option value="">Todas Categorias</option>';
+            categories.forEach(cat => {
+                options += `<option value="${cat}">${cat}</option>`;
+            });
+            
+            select.innerHTML = options;
+            
+            if (categories.includes(currentVal)) {
+                select.value = currentVal;
+            } else {
+                selectedCategory = '';
+                select.value = '';
+            }
+        }
+
+        function updateApp() {
+            const activeInv = getActiveInventory();
+            
+            document.getElementById('stat-total').textContent = activeInv.length;
+            document.getElementById('stat-low').textContent = activeInv.filter(item => item.quantity > 0 && item.quantity <= lowStockThreshold).length;
+            document.getElementById('stat-out').textContent = activeInv.filter(item => item.quantity === 0).length;
+            
+            updateCategoryFilter(); 
+            renderAlerts();
+            renderTable();
+            if (currentView === 'inbound') window.renderInboundView();
+            if (currentView === 'pedidos') window.renderPedidosView(); 
+        }
+
+        function renderAlerts() {
+            const activeInv = getActiveInventory();
+            const container = document.getElementById('alertsContainer');
+            const outOfStock = activeInv.filter(i => i.quantity === 0);
+            const lowStock = activeInv.filter(i => i.quantity > 0 && i.quantity <= lowStockThreshold);
+
+            if (outOfStock.length === 0 && lowStock.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let alertHTML = `<div class="flex flex-wrap items-center gap-3 mb-6 md:mb-8">`;
+            
+            if (outOfStock.length > 0) {
+                alertHTML += `
+                    <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-sm">
+                        <span class="relative flex h-2.5 w-2.5 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span></span>
+                        ${outOfStock.length} produto(s) esgotado(s)
+                    </div>`;
+            }
+            if (lowStock.length > 0) {
+                alertHTML += `
+                    <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                        ${lowStock.length} produto(s) com estoque baixo
+                    </div>`;
+            }
+
+            alertHTML += `</div>`;
+            container.innerHTML = alertHTML;
+        }
+
+        function renderTable() {
+            const activeInv = getActiveInventory();
+            
+            const filtered = activeInv.filter(item => {
+                const safeName = (item.name || '').toLowerCase();
+                const safeSku = (item.sku || '').toLowerCase();
+                const safeCat = (item.category || '').toLowerCase();
+                const searchLower = searchTerm.toLowerCase();
+
+                const matchesSearch = safeName.includes(searchLower) ||
+                                      safeSku.includes(searchLower) ||
+                                      safeCat.includes(searchLower);
+                
+                const matchesCategory = selectedCategory === '' || item.category === selectedCategory;
+                
+                return matchesSearch && matchesCategory;
+            });
+
+            const dragHint = document.getElementById('dragHint');
+            if (isAdmin && sortBy === 'manual' && searchTerm === '' && selectedCategory === '') {
+                dragHint.classList.remove('hidden');
+            } else {
+                dragHint.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                const msg = activeInv.length === 0 ? "Ainda não tem produtos registados nesta aba." : "Nenhum resultado nos filtros.";
+                tableBody.innerHTML = `<tr><td colspan="7" class="p-12 text-center text-slate-400 font-medium">${msg}</td></tr>`;
+            } else {
+                tableBody.innerHTML = filtered.map(item => {
+                    let badgeHTML = '';
+                    let rowClass = "hover:bg-slate-50/80 transition-colors bg-white border-b border-slate-50";
+                    let stockClass = "text-slate-800 font-bold";
+
+                    if (item.quantity === 0) {
+                        badgeHTML = `<span class="px-3 py-1 bg-rose-50 text-rose-600 border border-rose-200/60 rounded-lg text-xs font-bold uppercase tracking-wider">Esgotado</span>`;
+                        rowClass += " bg-rose-50/20";
+                        stockClass = "text-rose-600 font-bold";
+                    } else if (item.quantity <= lowStockThreshold) { 
+                        badgeHTML = `<span class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200/60 rounded-lg text-xs font-bold uppercase tracking-wider">Estoque Baixo</span>`;
+                        rowClass += " bg-amber-50/20";
+                        stockClass = "text-amber-600 font-bold";
+                    } else {
+                        badgeHTML = `<span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200/60 rounded-lg text-xs font-bold uppercase tracking-wider">Em Estoque</span>`;
+                        stockClass = "text-emerald-600 font-bold";
+                    }
+
+                    let imageHTML = item.image 
+                        ? `<img src="${item.image}" alt="${item.name || 'Imagem'}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-sm bg-white transition-transform hover:scale-[3] hover:z-50 relative origin-left cursor-zoom-in shrink-0" onerror="this.outerHTML='<div class=\\'w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shadow-sm shrink-0\\'><i data-lucide=\\'image\\' class=\\'w-5 h-5\\'></i></div>'"/>`
+                        : `<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shadow-sm shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>`;
+
+                    let btnVendaClass = item.quantity > 0 ? 'text-indigo-600 bg-indigo-50 hover:bg-[#5C5CFF] hover:text-white border border-transparent cursor-pointer' : 'text-slate-300 bg-slate-50 cursor-not-allowed opacity-50';
+                    let btnVendaTitle = item.quantity > 0 ? 'Registar Saída (-1)' : 'Esgotado';
+
+                    let adminButtons = '';
+                    let dragHandleHTML = '';
+
+                    if (isAdmin) {
+                        adminButtons = `
+                            <button onclick="openModal(${item.id})" class="p-2.5 text-slate-600 hover:bg-slate-200 rounded-xl transition-all mr-2 bg-slate-100 shadow-sm border border-slate-200/60" title="Editar Configurações do Produto">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="window.openDeleteModal(${item.id})" class="p-2.5 text-rose-600 hover:text-white hover:bg-rose-500 rounded-xl transition-all bg-rose-50 shadow-sm border border-rose-100" title="Arquivar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        `;
+
+                        if (sortBy === 'manual' && searchTerm === '' && selectedCategory === '') {
+                            dragHandleHTML = `<i data-lucide="grip-vertical" class="drag-handle w-5 h-5 text-slate-300 hover:text-slate-600 cursor-grab shrink-0"></i>`;
+                        }
+                    }
+
+                    return `
+                        <tr class="${rowClass}" data-id="${item.id}">
+                            <td class="px-5 md:px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    ${dragHandleHTML}
+                                    ${imageHTML}
+                                </div>
+                            </td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${item.name || 'Sem nome'}</td>
+                            <td class="px-5 md:px-6 py-4 text-slate-500 text-sm font-medium">${item.sku || '-'}</td>
+                            <td class="px-5 md:px-6 py-4 text-slate-500 text-sm">${item.category || '-'}</td>
+                            <td class="px-5 md:px-6 py-4 text-lg ${stockClass}">${item.quantity}</td>
+                            <td class="px-5 md:px-6 py-4">${badgeHTML}</td>
+                            <td class="px-5 md:px-6 py-4 text-right whitespace-nowrap">
+                                <button onclick="recordSale(${item.id})" class="p-2.5 ${btnVendaClass} rounded-xl transition-all mr-2 shadow-sm" title="${btnVendaTitle}" ${item.quantity === 0 ? 'disabled' : ''}>
+                                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                </button>
+                                ${adminButtons}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            // OTIMIZAÇÃO: Apenas renderiza ícones dentro do corpo da tabela
+            lucide.createIcons({ root: document.getElementById('tableBody') });
+
+            if (sortableInstance) {
+                sortableInstance.destroy();
+                sortableInstance = null;
+            }
+
+            if (isAdmin && sortBy === 'manual' && searchTerm === '' && selectedCategory === '') {
+                const tbody = document.getElementById('tableBody');
+                sortableInstance = new Sortable(tbody, {
+                    handle: '.drag-handle', 
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onEnd: async function () {
+                        const rows = tbody.querySelectorAll('tr[data-id]');
+                        const updates = [];
+                        rows.forEach((row, index) => {
+                            const id = parseInt(row.getAttribute('data-id'));
+                            const item = inventory.find(i => i.id === id);
+                            if (item && item.order !== index) {
+                                updates.push({ ...item, order: index });
+                            }
+                        });
+
+                        if (updates.length > 0) {
+                            for (let updatedItem of updates) {
+                                saveItemToCloud(updatedItem).catch(err => console.error(err));
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        window.renderPedidosView = function() {
+            const select = document.getElementById('pedidoProductId');
+            if (select) {
+                const currentVal = select.value;
+                let options = '<option value="">Selecione o produto que precisa...</option>';
+                
+                const filteredInventory = inventory.filter(item => (item.type || 'ecommerce') === currentPedidosTab);
+
+                filteredInventory.forEach(item => {
+                    options += `<option value="${item.id}">${item.name || 'Sem nome'} (Estoque Atual: ${item.quantity})</option>`;
+                });
+                select.innerHTML = options;
+                
+                const exists = filteredInventory.some(i => i.id.toString() === currentVal);
+                if (currentVal && exists) select.value = currentVal;
+            }
+
+            const tbody = document.getElementById('pedidosTableBody');
+            if (pedidosHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">Nenhum pedido registado pela equipe.</td></tr>';
+            } else {
+                const filteredPedidos = pedidosHistory.filter(pedido => {
+                    let pType = pedido.productType;
+                    if (!pType) {
+                        const invItem = inventory.find(i => i.id === pedido.productId);
+                        pType = invItem ? (invItem.type || 'ecommerce') : 'ecommerce';
+                    }
+                    return pType === currentPedidosTab;
+                });
+
+                if (filteredPedidos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">Nenhum pedido registado nesta aba.</td></tr>';
+                } else {
+                    tbody.innerHTML = filteredPedidos.map(pedido => {
+                        const dateObj = new Date(pedido.date);
+                        const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                        
+                        let statusBadge = '';
+                        let actionBtns = '';
+
+                        if (pedido.status === 'pendente') {
+                            statusBadge = `<span class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><span class="w-2 h-2 inline-block bg-amber-500 rounded-full mr-1"></span> Pendente</span>`;
+                            
+                            if (isAdmin) {
+                                actionBtns = `
+                                    <button onclick="updatePedidoStatus(${pedido.id}, 'impresso')" class="px-3 py-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-emerald-200/60 mr-2">Impresso</button>
+                                    <button onclick="updatePedidoStatus(${pedido.id}, 'recusado')" class="px-3 py-1.5 text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-rose-200/60">Recusar</button>
+                                `;
+                            } else {
+                                actionBtns = `<span class="text-xs text-slate-400 font-medium">Aguardando Admin</span>`;
+                            }
+
+                        } else if (pedido.status === 'impresso') {
+                            statusBadge = `<span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="printer" class="w-3 h-3 inline mr-1"></i> Impresso</span>`;
+                            actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
+                        } else if (pedido.status === 'recusado') {
+                            statusBadge = `<span class="px-3 py-1 bg-rose-50 text-rose-600 border border-rose-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="x-circle" class="w-3 h-3 inline mr-1"></i> Recusado</span>`;
+                            actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
+                        }
+
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                                <td class="px-5 md:px-6 py-4 text-xs text-slate-500">${formattedDate}</td>
+                                <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${pedido.productName} <div class="text-xs font-medium text-slate-400 mt-0.5">Por: ${pedido.requester}</div></td>
+                                <td class="px-5 md:px-6 py-4 font-bold text-slate-700 text-center text-lg">${pedido.quantity}</td>
+                                <td class="px-5 md:px-6 py-4 text-sm text-slate-600 italic">"${pedido.notes}"</td>
+                                <td class="px-5 md:px-6 py-4 text-center">${statusBadge}</td>
+                                <td class="px-5 md:px-6 py-4 text-right whitespace-nowrap">${actionBtns}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+            lucide.createIcons({ root: document.getElementById('pedidosTableBody') });
+        };
+
+        const pedidoForm = document.getElementById('pedidoForm');
+        if (pedidoForm) {
+            pedidoForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('pedidoSubmitBtn');
+                const originalText = btn.textContent;
+                btn.textContent = "A enviar...";
+                btn.disabled = true;
+
+                try {
+                    const productId = parseInt(document.getElementById('pedidoProductId').value);
+                    const quantity = parseInt(document.getElementById('pedidoQuantity').value);
+                    const notes = document.getElementById('pedidoNotes').value;
+                    
+                    const item = inventory.find(i => i.id === productId);
+                    if (!item) throw new Error("Produto não encontrado no catálogo.");
+
+                    const newPedido = {
+                        id: Date.now(),
+                        productId: item.id,
+                        productName: item.name || 'Produto sem nome',
+                        productType: item.type || 'ecommerce',
+                        quantity: quantity,
+                        notes: notes,
+                        requester: currentCollaborator,
+                        status: 'pendente', 
+                        date: new Date().toISOString()
+                    };
+
+                    await savePedidoToCloud(newPedido);
+                    pedidoForm.reset();
+                    showCustomAlert("O seu pedido foi enviado para a administração com sucesso!", "Pedido Registado", "success");
+                    
+                } catch (error) {
+                    console.error("Erro ao enviar pedido:", error);
+                    showCustomAlert("Erro ao enviar pedido:<br>" + error.message, "Falha no Envio", "error");
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        window.updatePedidoStatus = async function(id, newStatus) {
+            if (!isAdmin) {
+                showCustomAlert("Apenas a administração pode marcar pedidos como impressos ou recusar.", "Acesso Negado", "error");
+                return;
+            }
+
+            const pedido = pedidosHistory.find(p => p.id === id);
+            if (!pedido) return;
+
+            if (newStatus === 'impresso') {
+                const autoInbound = await showCustomConfirm(`Vai marcar como <b>IMPRESSO</b> o pedido de <b>${pedido.quantity}x ${pedido.productName}</b>.<br><br>Deseja dar entrada automática destas unidades no estoque agora?`, "Entrada de Estoque Automática", "info", "Marcar como Impresso e Adicionar ao Estoque");
+                
+                if (autoInbound) {
+                    const item = inventory.find(i => i.id === pedido.productId);
+                    if (item) {
+                        const updatedItem = { ...item, quantity: item.quantity + pedido.quantity };
+                        await saveItemToCloud(updatedItem);
+
+                        const inboundRecord = {
+                            id: Date.now(),
+                            productId: item.id,
+                            name: item.name || '',
+                            sku: item.sku || '',
+                            quantity: pedido.quantity,
+                            date: new Date().toISOString(),
+                            collaborator: "Sistema (Pedido Impresso)" 
+                        };
+                        await saveInboundToCloud(inboundRecord);
+                        showCustomAlert(`O estoque de <b>${item.name}</b> foi atualizado (+${pedido.quantity}).`, "Estoque Atualizado", "success");
+                    } else {
+                        showCustomAlert("Não foi possível dar entrada automática pois o produto foi excluído do catálogo.", "Erro ao Localizar Produto", "error");
+                    }
+                }
+            } else if (newStatus === 'recusado') {
+                if (!(await showCustomConfirm(`Tem a certeza que deseja <b>RECUSAR</b> o pedido de ${pedido.productName}?`, "Recusar Pedido", "danger", "Sim, Recusar"))) {
+                    return;
+                }
+            }
+
+            try {
+                const updatedPedido = { ...pedido, status: newStatus };
+                await savePedidoToCloud(updatedPedido);
+            } catch (err) {
+                showCustomAlert("Erro ao atualizar status:<br>" + err.message, "Erro", "error");
+            }
+        };
+
+
+        window.renderInboundView = function() {
+            const select = document.getElementById('inboundProductId');
+            if (!select) return;
+
+            const currentVal = select.value;
+            let options = '<option value="">Selecione o item no catálogo...</option>';
+            inventory.forEach(item => {
+                const tipoLabel = (item.type === 'insumos') ? '[Insumos]' : '[E-commerce]';
+                options += `<option value="${item.id}">${tipoLabel} ${item.name || 'Sem nome'} (${item.sku || '-'}) • Saldo Atual: ${item.quantity}</option>`;
+            });
+            select.innerHTML = options;
+            if (currentVal) select.value = currentVal;
+
+            const dateInput = document.getElementById('inboundDate');
+            if (!dateInput.value) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                dateInput.value = now.toISOString().slice(0, 16);
+            }
+
+            const tbody = document.getElementById('inboundTableBody');
+            if (inboundHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-12 text-center text-slate-400 font-medium">Ainda sem movimentações de entrada.</td></tr>';
+            } else {
+                tbody.innerHTML = inboundHistory.map(entry => {
+                    const dateObj = new Date(entry.date);
+                    const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                    const colabNome = entry.collaborator ? entry.collaborator : 'Sistema';
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                            <td class="px-5 md:px-6 py-4 text-sm text-slate-500">${formattedDate}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${entry.name || 'Sem nome'} <span class="text-xs text-slate-400 ml-1 font-medium">(${entry.sku || '-'})</span></td>
+                            <td class="px-5 md:px-6 py-4 font-semibold text-indigo-600/80 text-sm">${colabNome}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-emerald-600 text-right">+ ${entry.quantity} un.</td>
+                            <td class="px-5 md:px-6 py-4 text-right">
+                                ${isAdmin ? `
+                                <button onclick="openEditInboundModal(${entry.id})" class="p-2.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all" title="Editar Quantidade">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </button>
+                                ` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons({ root: document.getElementById('inboundTableBody') });
+        };
+
+        window.openEditInboundModal = function(id) {
+            const entry = inboundHistory.find(i => i.id === id);
+            if (entry) {
+                document.getElementById('editInboundId').value = entry.id;
+                document.getElementById('editInboundProductId').value = entry.productId;
+                document.getElementById('editInboundOldQuantity').value = entry.quantity;
+                document.getElementById('editInboundNewQuantity').value = entry.quantity;
+                
+                const modal = document.getElementById('editInboundModal');
+                modal.classList.remove('hidden');
+                void modal.offsetWidth;
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }
+        };
+
+        window.closeEditInboundModal = function() {
+            const modal = document.getElementById('editInboundModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('editInboundForm').reset();
+            }, 300);
+        };
+
+        const editInboundForm = document.getElementById('editInboundForm');
+        if (editInboundForm) {
+            editInboundForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('editInboundSubmitBtn');
+                const originalText = btn.textContent;
+                btn.textContent = "A gravar...";
+                btn.disabled = true;
+
+                try {
+                    const inboundId = parseInt(document.getElementById('editInboundId').value);
+                    const productId = parseInt(document.getElementById('editInboundProductId').value);
+                    const oldQuantity = parseInt(document.getElementById('editInboundOldQuantity').value);
+                    const newQuantity = parseInt(document.getElementById('editInboundNewQuantity').value);
+                    
+                    if (oldQuantity === newQuantity) {
+                        window.closeEditInboundModal();
+                        return;
+                    }
+
+                    const diff = newQuantity - oldQuantity;
+
+                    const item = inventory.find(i => i.id === productId);
+                    if (item) {
+                        let updatedQuantity = item.quantity + diff;
+                        if (updatedQuantity < 0) updatedQuantity = 0; 
+                        
+                        const updatedItem = { ...item, quantity: updatedQuantity };
+                        await saveItemToCloud(updatedItem);
+                    }
+
+                    const entry = inboundHistory.find(i => i.id === inboundId);
+                    if (entry) {
+                        const updatedEntry = { 
+                            ...entry, 
+                            quantity: newQuantity,
+                            collaborator: currentCollaborator + " (Editou)" 
+                        };
+                        await saveInboundToCloud(updatedEntry);
+                    }
+
+                    window.closeEditInboundModal();
+                    showCustomAlert("A quantidade de reposição foi atualizada.", "Sucesso", "success");
+                    
+                } catch (error) {
+                    console.error("Erro ao editar reposição:", error);
+                    showCustomAlert("Erro ao editar reposição:<br>" + error.message, "Erro", "error");
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        const inboundForm = document.getElementById('inboundForm');
+        if (inboundForm) {
+            inboundForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('inboundSubmitBtn');
+                const originalText = btn.textContent;
+                btn.textContent = "A registar...";
+                btn.disabled = true;
+
+                try {
+                    const productId = parseInt(document.getElementById('inboundProductId').value);
+                    const quantity = parseInt(document.getElementById('inboundQuantity').value);
+                    const dateVal = document.getElementById('inboundDate').value;
+                    
+                    const item = inventory.find(i => i.id === productId);
+                    if (!item) throw new Error("Produto não encontrado.");
+
+                    const updatedItem = { ...item, quantity: item.quantity + quantity };
+                    await saveItemToCloud(updatedItem);
+
+                    const inboundRecord = {
+                        id: Date.now(),
+                        productId: item.id,
+                        name: item.name || '',
+                        sku: item.sku || '',
+                        quantity: quantity,
+                        date: new Date(dateVal).toISOString(),
+                        collaborator: currentCollaborator 
+                    };
+                    await saveInboundToCloud(inboundRecord);
+
+                    inboundForm.reset();
+                    const now = new Date();
+                    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                    document.getElementById('inboundDate').value = now.toISOString().slice(0, 16);
+                    
+                    showCustomAlert("A reposição de estoque foi registada com sucesso!", "Entrada Efetuada", "success");
+                } catch (error) {
+                    console.error("Erro ao registar entrada:", error);
+                    showCustomAlert("Erro ao registar entrada:<br>" + error.message, "Erro", "error");
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        // =====================================================================
+        // LÓGICA DO MÓDULO DE CATEGORIAS
+        // =====================================================================
+        window.renderCategoriesView = function() {
+            const tbody = document.getElementById('categoriesTableBody');
+            
+            if (systemCategories.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-12 text-center text-slate-400 font-medium">Nenhuma categoria registada. Adicione uma acima.</td></tr>';
+            } else {
+                tbody.innerHTML = systemCategories.map(cat => {
+                    let tipoLabel = cat.type === 'ecommerce' ? 'Apenas E-commerce' : (cat.type === 'insumos' ? 'Apenas Insumos' : 'Ambos');
+                    let tipoCor = cat.type === 'ecommerce' ? 'text-indigo-600 bg-indigo-50' : (cat.type === 'insumos' ? 'text-amber-600 bg-amber-50' : 'text-slate-600 bg-slate-100');
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${cat.name}</td>
+                            <td class="px-5 md:px-6 py-4">
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${tipoCor}">${tipoLabel}</span>
+                            </td>
+                            <td class="px-5 md:px-6 py-4 text-right">
+                                <button onclick="window.deleteCategory(${cat.id})" class="p-2.5 text-rose-600 hover:text-white hover:bg-rose-500 rounded-xl transition-all bg-rose-50 shadow-sm border border-rose-100" title="Apagar Categoria">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons({ root: document.getElementById('categoriesTableBody') });
+        };
+
+        window.saveNewCategory = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const btn = document.getElementById('categorySubmitBtn');
+            const originalText = btn.textContent;
+            btn.textContent = "A salvar...";
+            btn.disabled = true;
+
+            try {
+                const name = document.getElementById('newCategoryName').value.trim();
+                const type = document.getElementById('newCategoryType').value;
+                
+                if (systemCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+                    showCustomAlert("Já existe uma categoria registada com este nome.", "Categoria Duplicada", "warning");
+                    return;
+                }
+
+                const newCat = {
+                    id: Date.now(),
+                    name: name,
+                    type: type
+                };
+
+                const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', String(newCat.id));
+                await setDoc(catRef, newCat);
+                
+                document.getElementById('categoryForm').reset();
+            } catch (error) {
+                showCustomAlert("Erro ao adicionar categoria:<br>" + error.message, "Erro", "error");
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        window.deleteCategory = async function(id) {
+            if (!isAdmin) return;
+            if (await showCustomConfirm("Tem a certeza que deseja apagar esta categoria?<br><br><span class='text-xs'>(Os produtos existentes que a usam não serão apagados, apenas a etiqueta deixará de aparecer na lista)</span>", "Apagar Categoria", "danger", "Sim, apagar")) {
+                try {
+                    const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', String(id));
+                    await deleteDoc(catRef);
+                } catch (error) {
+                    showCustomAlert("Erro ao apagar categoria:<br>" + error.message, "Erro", "error");
+                }
+            }
+        };
+
+        window.updateCategoryDropdowns = function() {
+            const selectModal = document.getElementById('itemCategory');
+            
+            if (selectModal) {
+                const currentVal = selectModal.value;
+                let options = '<option value="">Selecione uma categoria...</option>';
+                
+                const targetType = document.getElementById('itemType') ? document.getElementById('itemType').value : 'ecommerce';
+                
+                const filteredCats = systemCategories.filter(c => c.type === 'ambos' || c.type === targetType);
+                
+                filteredCats.forEach(cat => {
+                    options += `<option value="${cat.name}">${cat.name}</option>`;
+                });
+                
+                selectModal.innerHTML = options;
+                if (filteredCats.some(c => c.name === currentVal)) {
+                    selectModal.value = currentVal;
+                }
+            }
+        };
+
+        const itemTypeSelect = document.getElementById('itemType');
+        if(itemTypeSelect) {
+            itemTypeSelect.addEventListener('change', window.updateCategoryDropdowns);
+        }
+    </script>
+</body>
+</html>
