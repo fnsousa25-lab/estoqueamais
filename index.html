@@ -17,7 +17,7 @@
         /* Otimização: A transição universal (*) foi removida para evitar lentidão na abertura de Modais */
     </style>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900 w-full">
+<body class="bg-slate-200 text-slate-800 overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900 w-full h-[100dvh] flex justify-center items-center">
 
     <div id="customAlertModal" class="hidden fixed inset-0 bg-slate-900/60 z-[999] flex items-center justify-center p-4 transition-opacity opacity-0 duration-300">
         <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden flex flex-col transform scale-95 transition-transform duration-300 border border-white/50">
@@ -78,7 +78,7 @@
         </div>
     </div>
 
-    <div id="appWrapper" class="hidden h-[100dvh] w-full flex-col md:flex-row">
+    <div id="appWrapper" class="hidden h-full w-full max-w-[1700px] flex-col md:flex-row bg-[#f8fafc] relative md:shadow-2xl md:border-x md:border-slate-200 overflow-hidden">
         
         <header class="md:hidden flex items-center justify-between bg-white text-slate-800 p-5 shrink-0 z-40 shadow-sm border-b border-slate-200">
             <div class="flex items-center gap-3">
@@ -92,7 +92,7 @@
 
         <div id="sidebarOverlay" onclick="window.toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-40 hidden md:hidden transition-opacity"></div>
 
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-600 p-6 flex flex-col transform -translate-x-full transition-transform duration-300 md:relative md:translate-x-0 shrink-0 shadow-2xl md:shadow-none h-full border-r border-slate-200">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-600 p-6 flex flex-col transform -translate-x-full transition-transform duration-300 md:relative md:translate-x-0 shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.05)] md:shadow-none h-full border-r border-slate-200/80">
             
             <button onclick="window.toggleSidebar()" class="md:hidden absolute top-6 right-6 text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-full transition-colors">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -175,19 +175,19 @@
 
         <main class="flex-1 p-4 sm:p-5 md:p-10 overflow-y-auto w-full relative no-scrollbar">
             
-            <header class="mb-6 md:mb-10 flex flex-col xl:flex-row xl:items-end justify-between gap-4 sm:gap-6 mt-2 md:mt-0">
-                <div>
+            <header class="mb-6 md:mb-10 flex flex-col 2xl:flex-row 2xl:items-end justify-between gap-5 sm:gap-6 mt-2 md:mt-0">
+                <div class="shrink-0">
                     <h2 id="pageTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Estoque E-commerce</h2>
                     <p id="pageSubtitle" class="text-slate-500 mt-1 md:mt-2 text-sm md:text-base font-medium">Gestão de produtos para venda.</p>
                 </div>
                 
-                <div class="flex flex-col xl:flex-row gap-3 sm:gap-4 w-full xl:w-auto" id="headerActions">
-                    <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
-                        <div class="relative w-full sm:w-56 lg:w-48">
+                <div class="flex flex-wrap lg:justify-end gap-3 sm:gap-4 w-full" id="headerActions">
+                    <div class="flex flex-wrap sm:flex-nowrap gap-3 w-full lg:w-auto shrink-0">
+                        <div class="relative w-full sm:flex-1 lg:w-56 shrink-0">
                             <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
                             <input type="text" id="searchInput" placeholder="Procurar produto..." class="pl-11 pr-4 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700"/>
                         </div>
-                        <div class="relative w-full sm:w-48">
+                        <div class="relative w-full sm:flex-1 lg:w-48 shrink-0">
                             <i data-lucide="arrow-up-down" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
                             <select id="sortFilter" class="pl-11 pr-8 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700 appearance-none cursor-pointer font-medium truncate">
                                 <option value="manual">Ordem Personalizada</option>
@@ -196,7 +196,7 @@
                             </select>
                             <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none"></i>
                         </div>
-                        <div class="relative w-full sm:w-48">
+                        <div class="relative w-full sm:flex-1 lg:w-48 shrink-0">
                             <i data-lucide="filter" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
                             <select id="categoryFilter" class="pl-11 pr-8 py-3 border border-slate-200 rounded-2xl text-base sm:text-sm w-full focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white shadow-sm transition-colors text-slate-700 appearance-none cursor-pointer font-medium truncate">
                                 <option value="">Todas Categorias</option>
@@ -205,7 +205,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
                         <button id="adminBulkEditBtn" onclick="openBulkEditModal()" class="hidden items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-5 py-3 rounded-2xl font-semibold transition-all shadow-sm whitespace-nowrap active:scale-95">
                             <i data-lucide="list-checks" class="w-5 h-5"></i>
                             Edição Rápida
