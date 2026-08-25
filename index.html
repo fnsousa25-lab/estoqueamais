@@ -14,7 +14,6 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .sortable-ghost { opacity: 0.4; background-color: #e0e7ff; }
-        /* Otimização: A transição universal (*) foi removida para evitar lentidão na abertura de Modais */
     </style>
 </head>
 <body class="bg-slate-200 text-slate-800 overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900 w-full h-[100dvh] flex justify-center items-center">
@@ -61,7 +60,7 @@
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">O seu Nome</label>
                     <div class="relative">
                         <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
-                        <input type="text" id="loginName" required placeholder="Ex:  Karen" class="pl-12 pr-4 py-4 w-full border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-800 font-medium bg-slate-50 transition-colors text-base">
+                        <input type="text" id="loginName" required placeholder="Ex: Karen" class="pl-12 pr-4 py-4 w-full border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-800 font-medium bg-slate-50 transition-colors text-base">
                     </div>
                 </div>
                 <div>
@@ -107,10 +106,6 @@
                 <a href="#" onclick="switchView('ecommerce')" id="nav-ecommerce" class="flex items-center gap-3 bg-indigo-50 text-indigo-600 border border-indigo-100 px-4 py-3.5 rounded-xl font-bold transition-all shadow-sm">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     E-commerce
-                </a>
-                <a href="#" onclick="switchView('insumos')" id="nav-insumos" class="flex items-center gap-3 hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
-                    <i data-lucide="boxes" class="w-5 h-5"></i>
-                    Insumos / Estoque
                 </a>
                 <a href="#" onclick="switchView('pedidos')" id="nav-pedidos" class="flex items-center justify-between hover:bg-slate-50 text-slate-500 hover:text-slate-800 px-4 py-3.5 rounded-xl font-medium transition-all border border-transparent">
                     <div class="flex items-center gap-3">
@@ -290,11 +285,6 @@
             </div>
 
             <div id="view-pedidos" class="hidden">
-                <div class="flex p-1 bg-slate-200/50 rounded-xl w-full max-w-sm mb-6 shadow-inner">
-                    <button id="btnTabPedidosEcommerce" onclick="window.setPedidosTab('ecommerce')" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-indigo-600 shadow-sm">E-commerce</button>
-                    <button id="btnTabPedidosInsumos" onclick="window.setPedidosTab('insumos')" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50">Insumos</button>
-                </div>
-
                 <div class="bg-white p-5 md:p-8 rounded-[1.5rem] border border-slate-100 shadow-sm mb-6 md:mb-10 relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-bl-[100px] -z-10"></div>
                     <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-1 flex items-center gap-2">
@@ -307,9 +297,14 @@
                         <div class="flex flex-col lg:flex-row gap-4 md:gap-5 lg:items-end">
                             <div class="flex-1 w-full">
                                 <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Selecione o Produto Necessário *</label>
-                                <select required id="pedidoProductId" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-slate-50 transition-colors font-medium appearance-none cursor-pointer text-base md:text-sm">
-                                    <option value="">A carregar catálogo...</option>
-                                </select>
+                                <div class="flex items-center gap-3">
+                                    <div id="pedidoImagePreview" class="hidden w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm shrink-0 bg-white">
+                                        <img id="pedidoPreviewImg" src="" alt="Foto do Produto" class="w-full h-full object-cover">
+                                    </div>
+                                    <select required id="pedidoProductId" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none text-slate-700 bg-slate-50 transition-colors font-medium appearance-none cursor-pointer text-base md:text-sm">
+                                        <option value="">A carregar catálogo...</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="w-full sm:w-48 flex-1 lg:flex-none">
                                 <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Quantidade *</label>
@@ -339,6 +334,7 @@
                         <table class="w-full text-left border-collapse min-w-[950px]">
                             <thead>
                                 <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
+                                    <th class="px-5 md:px-6 py-4 font-semibold w-24">Foto</th>
                                     <th class="px-5 md:px-6 py-4 font-semibold w-32">Data</th>
                                     <th class="px-5 md:px-6 py-4 font-semibold">Produto Solicitado</th>
                                     <th class="px-5 md:px-6 py-4 font-semibold text-center">Qtd.</th>
@@ -348,7 +344,7 @@
                                 </tr>
                             </thead>
                             <tbody id="pedidosTableBody" class="divide-y divide-slate-50 text-sm">
-                                <tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">A carregar pedidos da nuvem...</td></tr>
+                                <tr><td colspan="7" class="p-12 text-center text-slate-400 font-medium">A carregar pedidos da nuvem...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -497,14 +493,6 @@
                             <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nome da Nova Categoria *</label>
                             <input type="text" required id="newCategoryName" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm" placeholder="Ex: Bobinas de Vinil">
                         </div>
-                        <div class="w-full sm:w-48">
-                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Destino *</label>
-                            <select required id="newCategoryType" class="w-full p-3 md:p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-slate-700 bg-white transition-colors font-medium text-base md:text-sm cursor-pointer">
-                                <option value="ambos">Ambos</option>
-                                <option value="ecommerce">Apenas E-commerce</option>
-                                <option value="insumos">Apenas Insumos</option>
-                            </select>
-                        </div>
                         <button type="submit" id="categorySubmitBtn" class="w-full sm:w-auto px-6 md:px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/25 whitespace-nowrap mt-2 sm:mt-0 hover:-translate-y-0.5 active:translate-y-0 text-sm md:text-base">
                             Adicionar
                         </button>
@@ -520,12 +508,11 @@
                             <thead>
                                 <tr class="text-slate-400 text-[10px] md:text-xs uppercase tracking-wider border-b border-slate-100 bg-white">
                                     <th class="px-5 md:px-6 py-4 font-semibold">Nome da Categoria</th>
-                                    <th class="px-5 md:px-6 py-4 font-semibold">Destino Sugerido</th>
                                     <th class="px-5 md:px-6 py-4 font-semibold text-right w-24">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="categoriesTableBody" class="divide-y divide-slate-50 text-sm">
-                                <tr><td colspan="3" class="p-12 text-center text-slate-400 font-medium">A carregar categorias da nuvem...</td></tr>
+                                <tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">A carregar categorias da nuvem...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -686,23 +673,15 @@
             
             <form id="productForm" class="p-5 md:p-6 lg:p-8 overflow-y-auto no-scrollbar">
                 <input type="hidden" id="itemId">
+                <input type="hidden" id="itemType" value="ecommerce">
                 <div class="space-y-4 md:space-y-5">
                     <div>
                         <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nome do Produto *</label>
                         <input type="text" required id="itemName" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm" placeholder="Ex: Pizza 90x60"/>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-                        <div>
-                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Destino *</label>
-                            <select required id="itemType" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm cursor-pointer appearance-none">
-                                <option value="ecommerce">E-commerce</option>
-                                <option value="insumos">Insumos / Matéria Prima</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">SKU *</label>
-                            <input type="text" required id="itemSku" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm" placeholder="Ex: 01"/>
-                        </div>
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">SKU *</label>
+                        <input type="text" required id="itemSku" class="w-full p-3.5 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none bg-slate-50 text-slate-800 font-medium transition-colors text-base md:text-sm" placeholder="Ex: 01"/>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
                         <div>
@@ -766,9 +745,6 @@
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-        // =====================================================================
-        // MODAIS CUSTOMIZADOS (ALERTA E CONFIRMAÇÃO)
-        // =====================================================================
         window.showCustomAlert = function(message, title = "Aviso", type = "info") {
             const modal = document.getElementById('customAlertModal');
             const titleEl = document.getElementById('customAlertTitle');
@@ -795,7 +771,6 @@
             }
 
             modal.classList.remove('hidden');
-            
             void modal.offsetWidth;
             modal.classList.remove('opacity-0');
             modal.querySelector('div').classList.remove('scale-95');
@@ -838,7 +813,6 @@
                 }
 
                 modal.classList.remove('hidden');
-                
                 void modal.offsetWidth;
                 modal.classList.remove('opacity-0');
                 modal.querySelector('div').classList.remove('scale-95');
@@ -866,9 +840,6 @@
             });
         };
 
-        // =====================================================================
-        // CREDENCIAIS DO FIREBASE
-        // =====================================================================
         let firebaseConfig;
         
         if (typeof __firebase_config !== 'undefined') {
@@ -889,9 +860,6 @@
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'e-stock-pro-1';
 
-        // =====================================================================
-        // VARIÁVEIS GLOBAIS DE ACESSO E DADOS
-        // =====================================================================
         let currentUser = null;
         let currentCollaborator = 'Anônimo';
         let isAdmin = false; 
@@ -909,7 +877,6 @@
         
         let currentView = 'ecommerce'; 
         let currentInventoryTab = 'ecommerce'; 
-        let currentPedidosTab = 'ecommerce'; 
         
         let isSettingsUnlocked = false;
         
@@ -919,9 +886,9 @@
         let unsubPedidos = null; 
         let unsubTrash = null;
         let unsubCategories = null; 
-        let unsubSettings = null; // NOVO: Listener para sincronizar configurações
+        let unsubSettings = null;
         
-        let lowStockThreshold = 10; // Removido o localStorage. Agora vem da nuvem
+        let lowStockThreshold = 10;
         
         let chartTodayInstance = null;
         let chartWeekInstance = null;
@@ -929,12 +896,8 @@
 
         const cloudStatus = document.getElementById('cloud-status');
 
-        // Cria os ícones estáticos no arranque
         lucide.createIcons(); 
 
-        // =====================================================================
-        // LÓGICA DE LOGIN 
-        // =====================================================================
         window.submitLogin = function() {
             const nameInput = document.getElementById('loginName').value.trim();
             const pwdInput = document.getElementById('loginPassword').value;
@@ -999,9 +962,6 @@
             }
         };
 
-        // =====================================================================
-        // NAVEGAÇÃO E DATABASE
-        // =====================================================================
         window.toggleSidebar = function() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebarOverlay');
@@ -1161,34 +1121,7 @@
         const form = document.getElementById('productForm');
         
         window.openPedidosTabBasedOnCurrent = function() {
-            window.setPedidosTab(currentInventoryTab);
             window.switchView('pedidos');
-        };
-
-        window.setPedidosTab = function(tab) {
-            currentPedidosTab = tab;
-            
-            const btnEco = document.getElementById('btnTabPedidosEcommerce');
-            const btnIns = document.getElementById('btnTabPedidosInsumos');
-            const subtitle = document.getElementById('pedidosSubtitle');
-            const boardTitle = document.getElementById('pedidosBoardTitle');
-            
-            if(tab === 'ecommerce') {
-                btnEco.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-indigo-600 shadow-sm";
-                btnIns.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50";
-                if(subtitle) subtitle.innerHTML = '<i data-lucide="shopping-bag" class="w-4 h-4 inline mr-1 text-indigo-500"></i> Selecione produtos de E-commerce';
-                if(boardTitle) boardTitle.textContent = "Quadro de Pedidos (E-commerce)";
-            } else {
-                btnIns.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-amber-600 shadow-sm";
-                btnEco.className = "flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200/50";
-                if(subtitle) subtitle.innerHTML = '<i data-lucide="boxes" class="w-4 h-4 inline mr-1 text-amber-500"></i> Selecione materiais de Insumos';
-                if(boardTitle) boardTitle.textContent = "Quadro de Pedidos (Insumos)";
-            }
-            lucide.createIcons();
-            
-            if (currentView === 'pedidos') {
-                window.renderPedidosView();
-            }
         };
 
         window.switchView = function(view) {
@@ -1215,14 +1148,8 @@
                 }
             }
 
-            if (view === 'ecommerce' || view === 'insumos') {
-                if (currentInventoryTab !== view) {
-                    searchTerm = '';
-                    if(document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
-                    selectedCategory = '';
-                    if(document.getElementById('categoryFilter')) document.getElementById('categoryFilter').value = '';
-                }
-                currentInventoryTab = view;
+            if (view === 'ecommerce') {
+                currentInventoryTab = 'ecommerce';
                 currentView = 'inventory'; 
             } else {
                 currentView = view;
@@ -1239,7 +1166,7 @@
                 }
             });
 
-            const allNavLinks = ['ecommerce', 'insumos', 'history', 'inbound', 'pedidos', 'categories', 'settings', 'trash'];
+            const allNavLinks = ['ecommerce', 'history', 'inbound', 'pedidos', 'categories', 'settings', 'trash'];
             allNavLinks.forEach(n => {
                 const nav = document.getElementById('nav-' + n);
                 if(nav) {
@@ -1264,11 +1191,6 @@
                 pageSubtitle.textContent = "Gestão de produtos para venda na loja.";
                 headerActions.classList.remove('hidden');
                 updateApp();
-            } else if (view === 'insumos') {
-                pageTitle.textContent = "Insumos e Estoque";
-                pageSubtitle.textContent = "Gestão de matéria-prima e materiais internos.";
-                headerActions.classList.remove('hidden');
-                updateApp();
             } else if (view === 'history') {
                 pageTitle.textContent = "Dashboard de Movimentações";
                 pageSubtitle.textContent = "Analise o desempenho e a saída de produtos.";
@@ -1281,7 +1203,7 @@
                 window.renderInboundView();
             } else if (view === 'pedidos') {
                 pageTitle.textContent = "Pedidos da Equipe";
-                pageSubtitle.textContent = "Acompanhe e solicite produtos conforme a aba selecionada.";
+                pageSubtitle.textContent = "Acompanhe e solicite produtos de E-commerce.";
                 headerActions.classList.add('hidden');
                 window.renderPedidosView(); 
             } else if (view === 'categories') {
@@ -1303,7 +1225,7 @@
 
         window.submitSettingsPassword = function() {
             const pwdInput = document.getElementById('settingsPasswordInput').value;
-            if (pwdInput === ADMIN_PASSWORD) {
+            if (pwdInput === 'admin') {
                 isSettingsUnlocked = true;
                 window.closeSettingsPasswordModal();
                 window.switchView('settings');
@@ -1337,7 +1259,6 @@
                 document.getElementById('itemId').value = item.id;
                 document.getElementById('itemName').value = item.name || '';
                 document.getElementById('itemSku').value = item.sku || '';
-                document.getElementById('itemType').value = item.type || 'ecommerce';
                 window.updateCategoryDropdowns(); 
                 document.getElementById('itemCategory').value = item.category || '';
                 document.getElementById('itemQuantity').value = item.quantity;
@@ -1355,7 +1276,6 @@
                 form.reset();
                 document.getElementById('itemId').value = '';
                 document.getElementById('itemImageData').value = '';
-                document.getElementById('itemType').value = currentInventoryTab; 
                 window.updateCategoryDropdowns(); 
                 imagePreviewContainer.classList.add('hidden');
                 title.textContent = 'Novo Produto';
@@ -1397,7 +1317,7 @@
             const tbody = document.getElementById('bulkEditTableBody');
             
             if (activeInv.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-500 font-medium">Nenhum produto encontrado nesta categoria.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-500 font-medium">Nenhum produto encontrado.</td></tr>';
             } else {
                 const filtered = activeInv.filter(item => {
                     const safeName = (item.name || '').toLowerCase();
@@ -1529,9 +1449,6 @@
             updateHistoryView();
         };
 
-        // =====================================================================
-        // APAGAR HISTÓRICO DE PEDIDOS (ADMIN)
-        // =====================================================================
         window.clearPedidosHistory = async function() {
             if (!isAdmin) return;
             if (pedidosHistory.length === 0) {
@@ -1562,9 +1479,6 @@
             }
         };
         
-        // =====================================================================
-        // LIXEIRA, CONFIGURAÇÕES E EXPORTAÇÃO
-        // =====================================================================
         window.renderTrashView = function() {
             const tbody = document.getElementById('trashTableBody');
             
@@ -1684,11 +1598,10 @@
                 showCustomAlert("Não existem produtos no inventário para exportar.", "Inventário Vazio", "warning");
                 return;
             }
-            let csvContent = "Nome,SKU,Categoria,Destino,Estoque,Estado\n";
+            let csvContent = "Nome,SKU,Categoria,Estoque,Estado\n";
             inventory.forEach(item => {
                 let status = item.quantity === 0 ? "Esgotado" : (item.quantity <= lowStockThreshold ? "Estoque Baixo" : "Em Estoque");
-                let destino = item.type === 'insumos' ? "Insumos" : "E-commerce";
-                let row = `"${item.name || ''}","${item.sku || ''}","${item.category || ''}","${destino}",${item.quantity},"${status}"`;
+                let row = `"${item.name || ''}","${item.sku || ''}","${item.category || ''}",${item.quantity},"${status}"`;
                 csvContent += row + "\n";
             });
             downloadCSV(csvContent, "estoque_atual.csv");
@@ -1745,9 +1658,6 @@
             }
         };
 
-        // =====================================================================
-        // EVENTOS GERAIS DO FORMULÁRIO DE PRODUTO
-        // =====================================================================
         document.getElementById('itemImageFile').addEventListener('change', function(event) {
             const file = event.target.files[0];
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
@@ -1786,7 +1696,7 @@
                     name: document.getElementById('itemName').value,
                     sku: document.getElementById('itemSku').value,
                     category: document.getElementById('itemCategory').value,
-                    type: document.getElementById('itemType').value, 
+                    type: 'ecommerce', 
                     quantity: parseInt(document.getElementById('itemQuantity').value) || 0,
                     image: document.getElementById('itemImageData').value
                 };
@@ -2019,9 +1929,8 @@
         };
 
         function getActiveInventory() {
-            let items = inventory.filter(item => (item.type || 'ecommerce') === currentInventoryTab);
+            let items = inventory.filter(item => (item.type || 'ecommerce') === 'ecommerce');
             
-            // LÓGICA DE ORDENAÇÃO
             items.sort((a, b) => {
                 if (sortBy === 'manual') {
                     const orderA = a.order !== undefined ? a.order : -a.id;
@@ -2144,7 +2053,7 @@
             }
 
             if (filtered.length === 0) {
-                const msg = activeInv.length === 0 ? "Ainda não tem produtos registados nesta aba." : "Nenhum resultado nos filtros.";
+                const msg = activeInv.length === 0 ? "Ainda não tem produtos registados." : "Nenhum resultado nos filtros.";
                 tableBody.innerHTML = `<tr><td colspan="7" class="p-12 text-center text-slate-400 font-medium">${msg}</td></tr>`;
             } else {
                 tableBody.innerHTML = filtered.map(item => {
@@ -2213,7 +2122,6 @@
                     `;
                 }).join('');
             }
-            // OTIMIZAÇÃO: Apenas renderiza ícones dentro do corpo da tabela
             lucide.createIcons({ root: document.getElementById('tableBody') });
 
             if (sortableInstance) {
@@ -2250,11 +2158,14 @@
 
         window.renderPedidosView = function() {
             const select = document.getElementById('pedidoProductId');
+            const previewBox = document.getElementById('pedidoImagePreview');
+            const previewImg = document.getElementById('pedidoPreviewImg');
+
             if (select) {
                 const currentVal = select.value;
                 let options = '<option value="">Selecione o produto que precisa...</option>';
                 
-                const filteredInventory = inventory.filter(item => (item.type || 'ecommerce') === currentPedidosTab);
+                const filteredInventory = inventory.filter(item => (item.type || 'ecommerce') === 'ecommerce');
 
                 filteredInventory.forEach(item => {
                     options += `<option value="${item.id}">${item.name || 'Sem nome'} (Estoque Atual: ${item.quantity})</option>`;
@@ -2262,67 +2173,89 @@
                 select.innerHTML = options;
                 
                 const exists = filteredInventory.some(i => i.id.toString() === currentVal);
-                if (currentVal && exists) select.value = currentVal;
+                if (currentVal && exists) {
+                    select.value = currentVal;
+                    const pItem = inventory.find(i => i.id.toString() === currentVal);
+                    if (pItem && pItem.image) {
+                        previewImg.src = pItem.image;
+                        previewBox.classList.remove('hidden');
+                    } else {
+                        previewBox.classList.add('hidden');
+                    }
+                } else {
+                    if (previewBox) previewBox.classList.add('hidden');
+                }
             }
 
             const tbody = document.getElementById('pedidosTableBody');
             if (pedidosHistory.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">Nenhum pedido registado pela equipe.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="p-12 text-center text-slate-400 font-medium">Nenhum pedido registado pela equipe.</td></tr>';
             } else {
-                const filteredPedidos = pedidosHistory.filter(pedido => {
-                    let pType = pedido.productType;
-                    if (!pType) {
-                        const invItem = inventory.find(i => i.id === pedido.productId);
-                        pType = invItem ? (invItem.type || 'ecommerce') : 'ecommerce';
-                    }
-                    return pType === currentPedidosTab;
-                });
+                tbody.innerHTML = pedidosHistory.map(pedido => {
+                    const dateObj = new Date(pedido.date);
+                    const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                    
+                    const itemMatch = inventory.find(i => i.id === pedido.productId);
+                    const imgUrl = pedido.productImage || (itemMatch ? itemMatch.image : '');
 
-                if (filteredPedidos.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 font-medium">Nenhum pedido registado nesta aba.</td></tr>';
-                } else {
-                    tbody.innerHTML = filteredPedidos.map(pedido => {
-                        const dateObj = new Date(pedido.date);
-                        const formattedDate = dateObj.toLocaleDateString('pt-PT') + ' às ' + dateObj.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+                    let imageHTML = imgUrl 
+                        ? `<img src="${imgUrl}" alt="${pedido.productName || 'Imagem'}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-sm bg-white transition-transform hover:scale-[3] hover:z-50 relative origin-left cursor-zoom-in shrink-0" onerror="this.outerHTML='<div class=\\'w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shadow-sm shrink-0\\'><i data-lucide=\\'image\\' class=\\'w-5 h-5\\'></i></div>'"/>`
+                        : `<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shadow-sm shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>`;
+
+                    let statusBadge = '';
+                    let actionBtns = '';
+
+                    if (pedido.status === 'pendente') {
+                        statusBadge = `<span class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><span class="w-2 h-2 inline-block bg-amber-500 rounded-full mr-1"></span> Pendente</span>`;
                         
-                        let statusBadge = '';
-                        let actionBtns = '';
-
-                        if (pedido.status === 'pendente') {
-                            statusBadge = `<span class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><span class="w-2 h-2 inline-block bg-amber-500 rounded-full mr-1"></span> Pendente</span>`;
-                            
-                            if (isAdmin) {
-                                actionBtns = `
-                                    <button onclick="updatePedidoStatus(${pedido.id}, 'impresso')" class="px-3 py-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-emerald-200/60 mr-2">Impresso</button>
-                                    <button onclick="updatePedidoStatus(${pedido.id}, 'recusado')" class="px-3 py-1.5 text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-rose-200/60">Recusar</button>
-                                `;
-                            } else {
-                                actionBtns = `<span class="text-xs text-slate-400 font-medium">Aguardando Admin</span>`;
-                            }
-
-                        } else if (pedido.status === 'impresso') {
-                            statusBadge = `<span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="printer" class="w-3 h-3 inline mr-1"></i> Impresso</span>`;
-                            actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
-                        } else if (pedido.status === 'recusado') {
-                            statusBadge = `<span class="px-3 py-1 bg-rose-50 text-rose-600 border border-rose-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="x-circle" class="w-3 h-3 inline mr-1"></i> Recusado</span>`;
-                            actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
+                        if (isAdmin) {
+                            actionBtns = `
+                                <button onclick="updatePedidoStatus(${pedido.id}, 'impresso')" class="px-3 py-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-emerald-200/60 mr-2">Impresso</button>
+                                <button onclick="updatePedidoStatus(${pedido.id}, 'recusado')" class="px-3 py-1.5 text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg transition-all font-bold text-xs shadow-sm border border-rose-200/60">Recusar</button>
+                            `;
+                        } else {
+                            actionBtns = `<span class="text-xs text-slate-400 font-medium">Aguardando Admin</span>`;
                         }
 
-                        return `
-                            <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
-                                <td class="px-5 md:px-6 py-4 text-xs text-slate-500">${formattedDate}</td>
-                                <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${pedido.productName} <div class="text-xs font-medium text-slate-400 mt-0.5">Por: ${pedido.requester}</div></td>
-                                <td class="px-5 md:px-6 py-4 font-bold text-slate-700 text-center text-lg">${pedido.quantity}</td>
-                                <td class="px-5 md:px-6 py-4 text-sm text-slate-600 italic">"${pedido.notes}"</td>
-                                <td class="px-5 md:px-6 py-4 text-center">${statusBadge}</td>
-                                <td class="px-5 md:px-6 py-4 text-right whitespace-nowrap">${actionBtns}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
+                    } else if (pedido.status === 'impresso') {
+                        statusBadge = `<span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="printer" class="w-3 h-3 inline mr-1"></i> Impresso</span>`;
+                        actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
+                    } else if (pedido.status === 'recusado') {
+                        statusBadge = `<span class="px-3 py-1 bg-rose-50 text-rose-600 border border-rose-200/60 rounded-lg text-xs font-bold uppercase tracking-wider"><i data-lucide="x-circle" class="w-3 h-3 inline mr-1"></i> Recusado</span>`;
+                        actionBtns = `<span class="text-xs text-slate-400 font-medium">Finalizado</span>`;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
+                            <td class="px-5 md:px-6 py-4">${imageHTML}</td>
+                            <td class="px-5 md:px-6 py-4 text-xs text-slate-500">${formattedDate}</td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${pedido.productName} <div class="text-xs font-medium text-slate-400 mt-0.5">Por: ${pedido.requester}</div></td>
+                            <td class="px-5 md:px-6 py-4 font-bold text-slate-700 text-center text-lg">${pedido.quantity}</td>
+                            <td class="px-5 md:px-6 py-4 text-sm text-slate-600 italic">"${pedido.notes}"</td>
+                            <td class="px-5 md:px-6 py-4 text-center">${statusBadge}</td>
+                            <td class="px-5 md:px-6 py-4 text-right whitespace-nowrap">${actionBtns}</td>
+                        </tr>
+                    `;
+                }).join('');
             }
             lucide.createIcons({ root: document.getElementById('pedidosTableBody') });
         };
+
+        const pedidoSelectEl = document.getElementById('pedidoProductId');
+        if (pedidoSelectEl) {
+            pedidoSelectEl.addEventListener('change', (e) => {
+                const pId = parseInt(e.target.value);
+                const pItem = inventory.find(i => i.id === pId);
+                const previewBox = document.getElementById('pedidoImagePreview');
+                const previewImg = document.getElementById('pedidoPreviewImg');
+                if (pItem && pItem.image) {
+                    previewImg.src = pItem.image;
+                    previewBox.classList.remove('hidden');
+                } else {
+                    if (previewBox) previewBox.classList.add('hidden');
+                }
+            });
+        }
 
         const pedidoForm = document.getElementById('pedidoForm');
         if (pedidoForm) {
@@ -2345,7 +2278,8 @@
                         id: Date.now(),
                         productId: item.id,
                         productName: item.name || 'Produto sem nome',
-                        productType: item.type || 'ecommerce',
+                        productType: 'ecommerce',
+                        productImage: item.image || '',
                         quantity: quantity,
                         notes: notes,
                         requester: currentCollaborator,
@@ -2355,6 +2289,9 @@
 
                     await savePedidoToCloud(newPedido);
                     pedidoForm.reset();
+                    const previewBox = document.getElementById('pedidoImagePreview');
+                    if (previewBox) previewBox.classList.add('hidden');
+
                     showCustomAlert("O seu pedido foi enviado para a administração com sucesso!", "Pedido Registado", "success");
                     
                 } catch (error) {
@@ -2414,7 +2351,6 @@
             }
         };
 
-
         window.renderInboundView = function() {
             const select = document.getElementById('inboundProductId');
             if (!select) return;
@@ -2422,8 +2358,7 @@
             const currentVal = select.value;
             let options = '<option value="">Selecione o item no catálogo...</option>';
             inventory.forEach(item => {
-                const tipoLabel = (item.type === 'insumos') ? '[Insumos]' : '[E-commerce]';
-                options += `<option value="${item.id}">${tipoLabel} ${item.name || 'Sem nome'} (${item.sku || '-'}) • Saldo Atual: ${item.quantity}</option>`;
+                options += `<option value="${item.id}">${item.name || 'Sem nome'} (${item.sku || '-'}) • Saldo Atual: ${item.quantity}</option>`;
             });
             select.innerHTML = options;
             if (currentVal) select.value = currentVal;
@@ -2590,25 +2525,16 @@
             });
         }
 
-        // =====================================================================
-        // LÓGICA DO MÓDULO DE CATEGORIAS
-        // =====================================================================
         window.renderCategoriesView = function() {
             const tbody = document.getElementById('categoriesTableBody');
             
             if (systemCategories.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="p-12 text-center text-slate-400 font-medium">Nenhuma categoria registada. Adicione uma acima.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">Nenhuma categoria registada. Adicione uma acima.</td></tr>';
             } else {
                 tbody.innerHTML = systemCategories.map(cat => {
-                    let tipoLabel = cat.type === 'ecommerce' ? 'Apenas E-commerce' : (cat.type === 'insumos' ? 'Apenas Insumos' : 'Ambos');
-                    let tipoCor = cat.type === 'ecommerce' ? 'text-indigo-600 bg-indigo-50' : (cat.type === 'insumos' ? 'text-amber-600 bg-amber-50' : 'text-slate-600 bg-slate-100');
-
                     return `
                         <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50">
                             <td class="px-5 md:px-6 py-4 font-bold text-slate-800">${cat.name}</td>
-                            <td class="px-5 md:px-6 py-4">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${tipoCor}">${tipoLabel}</span>
-                            </td>
                             <td class="px-5 md:px-6 py-4 text-right">
                                 <button onclick="window.deleteCategory(${cat.id})" class="p-2.5 text-rose-600 hover:text-white hover:bg-rose-500 rounded-xl transition-all bg-rose-50 shadow-sm border border-rose-100" title="Apagar Categoria">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -2632,7 +2558,6 @@
 
             try {
                 const name = document.getElementById('newCategoryName').value.trim();
-                const type = document.getElementById('newCategoryType').value;
                 
                 if (systemCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
                     showCustomAlert("Já existe uma categoria registada com este nome.", "Categoria Duplicada", "warning");
@@ -2641,8 +2566,7 @@
 
                 const newCat = {
                     id: Date.now(),
-                    name: name,
-                    type: type
+                    name: name
                 };
 
                 const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', String(newCat.id));
@@ -2676,25 +2600,16 @@
                 const currentVal = selectModal.value;
                 let options = '<option value="">Selecione uma categoria...</option>';
                 
-                const targetType = document.getElementById('itemType') ? document.getElementById('itemType').value : 'ecommerce';
-                
-                const filteredCats = systemCategories.filter(c => c.type === 'ambos' || c.type === targetType);
-                
-                filteredCats.forEach(cat => {
+                systemCategories.forEach(cat => {
                     options += `<option value="${cat.name}">${cat.name}</option>`;
                 });
                 
                 selectModal.innerHTML = options;
-                if (filteredCats.some(c => c.name === currentVal)) {
+                if (systemCategories.some(c => c.name === currentVal)) {
                     selectModal.value = currentVal;
                 }
             }
         };
-
-        const itemTypeSelect = document.getElementById('itemType');
-        if(itemTypeSelect) {
-            itemTypeSelect.addEventListener('change', window.updateCategoryDropdowns);
-        }
     </script>
 </body>
 </html>
