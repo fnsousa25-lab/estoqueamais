@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>A+ Visual | Central E-commerce</title>
     <meta name="theme-color" content="#4F46E5">
     <meta name="application-name" content="A+ Estoque">
@@ -1556,7 +1556,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, query, where, onSnapshot, doc, setDoc, updateDoc, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.showCustomAlert = function(message, title = "Aviso", type = "info") {
             const modal = document.getElementById('customAlertModal');
@@ -2127,14 +2127,14 @@
                 updateRightOpsPanel();
             }, (error) => console.error("Erro ao ler produtos:", error));
 
-            unsubSales = onSnapshot(salesRef, (snapshot) => {
+            unsubSales = onSnapshot(query(salesRef, where('date', '>=', new Date(Date.now() - 400 * 864e5).toISOString())), (snapshot) => {
                 salesHistory = snapshot.docs.map(doc => doc.data());
                 salesHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
                 if (currentView === 'history') updateHistoryView();
                 updateRightOpsPanel();
             }, (error) => console.error("Erro ao ler histórico:", error));
 
-            unsubInbound = onSnapshot(inboundRef, (snapshot) => {
+            unsubInbound = onSnapshot(query(inboundRef, where('date', '>=', new Date(Date.now() - 400 * 864e5).toISOString())), (snapshot) => {
                 inboundHistory = snapshot.docs.map(doc => doc.data());
                 inboundHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
                 if (currentView === 'inbound') window.renderInboundView();
@@ -2373,6 +2373,12 @@
                 if (qty) { qty.scrollIntoView({ behavior: 'smooth', block: 'center' }); qty.focus(); }
             }, 250);
         };
+
+        // Ajuste atômico de estoque: o servidor soma/subtrai, então duas pessoas mexendo ao mesmo tempo não se sobrescrevem
+        async function adjustStock(item, delta) {
+            if (!currentUser) throw new Error("Sem conexão com a nuvem.");
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(item.id)), { quantity: increment(delta), updatedBy: currentCollaborator, updatedAt: Date.now() });
+        }
 
         async function saveItemToCloud(item) {
             if (!currentUser) throw new Error("Sem conexão com a nuvem.");
@@ -2667,7 +2673,7 @@
             const item = inventory.find(i => i.id === id);
             if (item && item.quantity > 0) {
                 try {
-                    await saveItemToCloud({ ...item, quantity: item.quantity - 1 });
+                    await adjustStock(item, -1);
                     await saveSaleToCloud({
                         id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '',
                         category: item.category || '', quantity: 1, date: new Date().toISOString(), collaborator: currentCollaborator 
@@ -3330,7 +3336,7 @@
                 if (autoInbound) {
                     const item = inventory.find(i => i.id === pedido.productId);
                     if (item) {
-                        await saveItemToCloud({ ...item, quantity: item.quantity + pedido.quantity });
+                        await adjustStock(item, pedido.quantity);
                         await saveInboundToCloud({ id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '', quantity: pedido.quantity, date: new Date().toISOString(), collaborator: "Sistema (Pedido Impresso)" });
                         showCustomAlert(`O estoque de <b>${qrEsc(item.name)}</b> foi atualizado (+${pedido.quantity}).`, "Estoque Atualizado", "success");
                     } else {
@@ -3422,7 +3428,7 @@
                     if (oldQuantity === newQuantity) { window.closeEditInboundModal(); return; }
                     const diff = newQuantity - oldQuantity;
                     const item = inventory.find(i => i.id === productId);
-                    if (item) await saveItemToCloud({ ...item, quantity: Math.max(0, item.quantity + diff) });
+                    if (item) await adjustStock(item, (item.quantity + diff < 0) ? -item.quantity : diff);
                     const entry = inboundHistory.find(i => i.id === inboundId);
                     if (entry) await saveInboundToCloud({ ...entry, quantity: newQuantity, collaborator: currentCollaborator + " (Editou)" });
                     window.closeEditInboundModal();
@@ -3450,7 +3456,7 @@
                     const dateVal = document.getElementById('inboundDate').value;
                     const item = inventory.find(i => i.id === productId);
                     if (!item) throw new Error("Produto não encontrado.");
-                    await saveItemToCloud({ ...item, quantity: item.quantity + quantity });
+                    await adjustStock(item, quantity);
                     await saveInboundToCloud({ id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '', quantity, date: new Date(dateVal).toISOString(), collaborator: currentCollaborator });
                     inboundForm.reset();
                     const now = new Date();
@@ -3679,7 +3685,7 @@
                 for (const r of scanCart) {
                     const it = inventory.find(i => i.id === r.id);
                     const newQty = it.quantity - r.qty;
-                    await saveItemToCloud({ ...it, quantity: newQty });
+                    await adjustStock(it, -r.qty);
                     await saveSaleToCloud({ id: Date.now() + done.length, productId: it.id, name: it.name || '', sku: it.sku || '', category: it.category || '', quantity: r.qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code (carrinho)', lote: lote });
                     done.push({ name: it.name || 'Produto', qty: r.qty, left: newQty });
                     if (newQty <= thrOf(it)) low.push((it.name || 'Produto') + (newQty === 0 ? ' (esgotou)' : ' (restam ' + newQty + ')'));
@@ -3795,7 +3801,7 @@
             btn.disabled = true; btn.textContent = 'Registrando...';
             try {
                 const newQty = item.quantity - qty;
-                await saveItemToCloud({ ...item, quantity: newQty });
+                await adjustStock(item, -qty);
                 await saveSaleToCloud({ id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '', category: item.category || '', quantity: qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code' });
 
                 scanFeedback(true);
