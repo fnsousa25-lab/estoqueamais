@@ -514,10 +514,6 @@
                             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                             <span class="hidden 2xl:inline">Configurações</span>
                         </a>
-                        <a href="#" onclick="event.preventDefault(); switchView('trash')" id="nav-trash" class="h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" title="Lixeira">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span class="hidden 2xl:inline">Lixeira</span>
-                        </a>
                     </div>
                 </nav>
 
@@ -607,9 +603,6 @@
                     </a>
                     <a href="#" onclick="event.preventDefault(); switchView('settings')" id="m-nav-settings" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
                         <i data-lucide="settings" class="w-4 h-4"></i> Configurações
-                    </a>
-                    <a href="#" onclick="event.preventDefault(); switchView('trash')" id="m-nav-trash" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i> Lixeira
                     </a>
                 </div>
             </nav>
@@ -1175,6 +1168,16 @@
                     <div id="view-settings" class="hidden space-y-5">
                         <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
+                                <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+                                <h3 class="text-sm font-bold text-slate-900">Lixeira</h3>
+                            </div>
+                            <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p class="text-sm text-slate-600">Produtos arquivados ficam guardados aqui. Você pode restaurar ou esvaziar.</p>
+                                <button type="button" onclick="switchView('trash')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 whitespace-nowrap"><i data-lucide="trash-2" class="w-4 h-4"></i> Abrir Lixeira</button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
                                 <i data-lucide="sliders" class="w-4 h-4 text-[#4F46E5]"></i>
                                 <h3 class="text-sm font-bold text-slate-900">Regras de Negócio</h3>
                             </div>
@@ -1263,7 +1266,7 @@
                         <div class="fill-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="px-4 py-3.5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
                                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                    <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i> Itens Arquivados
+                                    <button type="button" onclick="switchView('settings')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 mr-1">← Configurações</button><i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i> Itens Arquivados
                                 </h3>
                                 <button onclick="window.emptyTrash()" class="flex items-center justify-center gap-1.5 text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-3.5 py-1.5 rounded-lg font-semibold transition-all text-xs border border-rose-200">
                                     <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Esvaziar Permanentemente
@@ -2162,7 +2165,7 @@
         function applyRoleRestrictions() {
             try { window.osApplyRole && window.osApplyRole(); } catch (e) {}
             const adminBlocks = ['adminMenuBlock', 'm-adminMenuBlock'];
-            const adminMenuIds = ['nav-categories', 'nav-settings', 'nav-trash', 'm-nav-categories', 'm-nav-settings', 'm-nav-trash'];
+            const adminMenuIds = ['nav-categories', 'nav-settings', 'm-nav-categories', 'm-nav-settings'];
             const adminBulkEditBtn = document.getElementById('adminBulkEditBtn');
             const adminClearPedidosBtn = document.getElementById('adminClearPedidosBtn'); 
             const adminQrLabelsBtn = document.getElementById('adminQrLabelsBtn');
@@ -2624,12 +2627,12 @@
                 const nav = document.getElementById('nav-' + n);
                 const mNav = document.getElementById('m-nav-' + n);
                 if (nav) {
-                    nav.className = n === view
+                    nav.className = (n === view || (n === 'settings' && view === 'trash'))
                         ? "h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold border-b-2 border-[#4F46E5] text-[#4F46E5] transition-colors whitespace-nowrap"
                         : "h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap";
                 }
                 if (mNav) {
-                    mNav.className = n === view
+                    mNav.className = (n === view || (n === 'settings' && view === 'trash'))
                         ? "flex items-center gap-3 bg-indigo-50 text-indigo-700 px-3.5 py-2.5 rounded-lg font-semibold text-sm"
                         : "flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm";
                 }
