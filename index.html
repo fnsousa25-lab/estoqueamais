@@ -824,7 +824,7 @@
                                 <button type="button" id="liteListBtn" onclick="liteShowList()" class="lh-act"><span class="lh-ico lh-i3"><i data-lucide="package"></i></span><span class="lh-txt"><b id="liteListBtnT">Ver estoque</b><small>Lista completa de produtos</small></span><i data-lucide="chevron-down" class="lh-chev" id="liteListChev"></i></button>
                             </div>
                         </div>
-                        <div id="invTabs" class="inv-tabs"><button type="button" data-tab="stock" onclick="window.setInvTab('stock')">Estoque</button><button type="button" data-tab="custom" onclick="window.setInvTab('custom')">Personalizados <span id="invCustomCount" class="inv-count">0</span></button></div>
+                        <div id="invTabs" class="inv-tabs"><button type="button" data-tab="stock" onclick="window.setInvTab('stock')">Estoque</button><button type="button" data-tab="custom" onclick="window.setInvTab('custom')">Personalizados</button></div>
                         <div id="customCatalog" class="cus-wrap">
                             <div class="cus-head">
                                 <div><h3>Produtos personalizados</h3><p>Feitos sob encomenda. Não têm estoque: aparecem só na busca do Novo pedido (Layouts) e no relatório de Produção.</p></div>
@@ -4194,7 +4194,6 @@
             v.classList.toggle('inv-custom', invTab === 'custom');
             document.querySelectorAll('#invTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === invTab));
             const all = inventory.filter(i => i.type === 'personalizado');
-            document.getElementById('invCustomCount').textContent = all.length;
             if (invTab !== 'custom') return;
             const q = (document.getElementById('customSearch').value || '').trim().toLowerCase();
             const list = all.filter(i => !q || ((i.name || '') + ' ' + (i.sku || '') + ' ' + (i.category || '')).toLowerCase().includes(q)).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
