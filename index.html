@@ -154,6 +154,14 @@
         html.dark .text-violet-600{color:#C4B5FD !important}
         html.dark .text-violet-700{color:#C4B5FD !important}
         .has-session #loginScreen { display: none !important; }
+        /* Menu do topo: com pouco espaço mostra só ícone + número; Categorias/Configurações ficam sempre à vista */
+        #topNav.nav-compact .nav-txt { display: none; }
+        #adminMenuBlock.nav-admin { position: sticky; right: 0; z-index: 1; }
+        /* Quadro de pedidos: arrastar cartões entre colunas */
+        .os-card[data-drag="1"] { cursor: grab; }
+        .os-card[data-drag="1"]:active { cursor: grabbing; }
+        .os-ghost { opacity: .35; }
+        .os-dropzone { min-height: 6rem; }
         body { font-family: 'Inter', sans-serif; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -480,32 +488,32 @@
                 </div>
 
                 <!-- Centro (Desktop md:flex): Navegação Horizontal Corporativa -->
-                <nav class="hidden md:flex items-center gap-1 h-full overflow-x-auto no-scrollbar">
-                    <a href="#" onclick="event.preventDefault(); switchView('ecommerce')" id="nav-ecommerce" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-semibold border-b-2 border-[#4F46E5] text-[#4F46E5] transition-colors whitespace-nowrap">
+                <nav id="topNav" class="hidden md:flex items-center gap-1 h-full overflow-x-auto no-scrollbar">
+                    <a href="#" onclick="event.preventDefault(); switchView('ecommerce')" id="nav-ecommerce" title="Estoque" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-semibold border-b-2 border-[#4F46E5] text-[#4F46E5] transition-colors whitespace-nowrap">
                         <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                        Estoque
+                        <span class="nav-txt">Estoque</span>
                     </a>
                     <a href="#" onclick="event.preventDefault(); switchView('pedidos')" id="nav-pedidos" title="Solicitação de material" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-                        Solicitações
+                        <span class="nav-txt">Solicitações</span>
                         <span id="badgePedidos" class="hidden bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums">0</span>
                     </a>
                     <a href="#" onclick="event.preventDefault(); switchView('os')" id="nav-os" title="Pedidos Shopee / Mercado Livre" class="hidden h-full items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="file-text" class="w-4 h-4"></i>
-                        Pedidos
+                        <span class="nav-txt">Pedidos</span>
                         <span id="badgeOs" class="hidden bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums">0</span>
                     </a>
-                    <a href="#" onclick="event.preventDefault(); switchView('inbound')" id="nav-inbound" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
+                    <a href="#" onclick="event.preventDefault(); switchView('inbound')" id="nav-inbound" title="Reposição" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="package-plus" class="w-4 h-4"></i>
-                        Reposição
+                        <span class="nav-txt">Reposição</span>
                     </a>
-                    <a href="#" onclick="event.preventDefault(); switchView('history')" id="nav-history" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
+                    <a href="#" onclick="event.preventDefault(); switchView('history')" id="nav-history" title="Dashboard" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                        Dashboard
+                        <span class="nav-txt">Dashboard</span>
                     </a>
 
                     <!-- Bloco Admin Horizontal -->
-                    <div id="adminMenuBlock" class="shrink-0 flex items-center gap-0.5 h-full pl-1 ml-1 border-l border-slate-200">
+                    <div id="adminMenuBlock" class="nav-admin shrink-0 flex items-center gap-0.5 h-full pl-1 ml-1 border-l border-slate-200 bg-white">
                         <a href="#" onclick="event.preventDefault(); switchView('categories')" id="nav-categories" class="h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" title="Categorias">
                             <i data-lucide="tags" class="w-3.5 h-3.5"></i>
                             <span class="hidden 2xl:inline">Categorias</span>
@@ -933,7 +941,7 @@
                          VIEW: DASHBOARD DE MOVIMENTAÇÕES
                          =================================================== -->
                     <div id="view-history" class="hidden space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm">
                                 <div class="h-1 bg-[#4F46E5]"></div>
                                 <div class="p-4 flex items-center justify-between">
@@ -955,6 +963,30 @@
                                     </div>
                                     <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center border border-purple-100">
                                         <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm">
+                                <div class="h-1 bg-emerald-500"></div>
+                                <div class="p-4 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impressos Hoje</p>
+                                        <h3 id="stat-printed-today" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                    </div>
+                                    <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center border border-emerald-200">
+                                        <i data-lucide="printer" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm">
+                                <div class="h-1 bg-emerald-600"></div>
+                                <div class="p-4 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impressos 7 Dias</p>
+                                        <h3 id="stat-printed-week" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                    </div>
+                                    <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center border border-emerald-200">
+                                        <i data-lucide="printer" class="w-5 h-5"></i>
                                     </div>
                                 </div>
                             </div>
@@ -989,6 +1021,16 @@
                             </div>
                             <div class="relative h-56 w-full"><canvas id="chartDaily"></canvas></div>
                             <p class="text-[11px] text-slate-400 font-medium mt-3 flex items-center gap-3 flex-wrap"><span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#4F46E5"></span>Dias úteis</span><span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#A5B4FC"></span>Fim de semana</span><span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#F59E0B"></span>Maior pico</span></p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Materiais Impressos (30 dias)</h3>
+                                    <p id="printedSummary" class="text-xs text-slate-500 font-medium mt-1"></p>
+                                </div>
+                            </div>
+                            <div id="printedTopList" class="space-y-2.5"></div>
                         </div>
 
                         <div id="stockAnalysisCard" class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
@@ -1062,7 +1104,7 @@
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm"><div class="h-1 bg-rose-500"></div><div class="p-4"><p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Layouts p/ hoje</p><h3 id="osStatToday" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3></div></div>
                             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm"><div class="h-1 bg-amber-500"></div><div class="p-4"><p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Layouts p/ amanhã</p><h3 id="osStatTomorrow" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3></div></div>
-                            <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm"><div class="h-1 bg-[#4F46E5]"></div><div class="p-4"><p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total na fila</p><h3 id="osStatQueue" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3></div></div>
+                            <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm"><div class="h-1 bg-[#4F46E5]"></div><div class="p-4"><p class="text-xs font-semibold text-slate-500 uppercase tracking-wider" title="Layouts a fazer com envio de hoje até daqui a 10 dias (inclui atrasados)">Layouts em até 10 dias</p><h3 id="osStatQueue" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3></div></div>
                             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm"><div class="h-1 bg-slate-400"></div><div class="p-4"><p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Layouts feitos hoje</p><h3 id="osStatDone" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3></div></div>
                         </div>
 
@@ -2457,6 +2499,7 @@
                     else badge.classList.add('hidden');
                 });
                 if (currentView === 'pedidos') window.renderPedidosView();
+                renderPrintedStats();
                 updateRightOpsPanel();
             }, (error) => console.error("Erro ao ler pedidos:", error));
 
@@ -3276,11 +3319,11 @@
             const box = document.getElementById('osListBox'); if (!box) return;
             window.osApplyRole();
             const open = osList.filter(o => o.status !== 'concluida');
-            const t0 = osLocalISO(0), t1 = osLocalISO(1);
+            const t0 = osLocalISO(0), t1 = osLocalISO(1), t10 = osLocalISO(10);
             const pendOn = (fn) => open.filter(o => fn(o.deadline || '')).reduce((a, o) => a + osPending(o), 0);
             document.getElementById('osStatToday').textContent = pendOn(d => d <= t0);
             document.getElementById('osStatTomorrow').textContent = pendOn(d => d === t1);
-            document.getElementById('osStatQueue').textContent = open.reduce((a, o) => a + osPending(o), 0);
+            document.getElementById('osStatQueue').textContent = pendOn(d => d <= t10);
             const sod = new Date(); sod.setHours(0, 0, 0, 0); const sodMs = sod.getTime();
             let doneToday = 0; osList.forEach(o => (o.items || []).forEach(i => { if (i.needsLayout && i.layout === 'pronto' && i.layoutDoneAt >= sodMs) doneToday++; }));
             document.getElementById('osStatDone').textContent = doneToday;
@@ -3291,14 +3334,14 @@
             if (designer) { filters = [filters[1]]; osFilter = 'layout'; }
             const fb = document.getElementById('osFilters');
             fb.innerHTML = osMode === 'quadro' ? '<span class="text-xs font-semibold text-slate-500">Quadro por andamento</span>' : filters.map(f => '<button type="button" onclick="window.osSetFilter(\'' + f[0] + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (osFilter === f[0] ? 'bg-white text-[#4F46E5] border-slate-200 shadow-sm' : 'text-slate-500 border-transparent hover:text-slate-700') + '">' + f[1] + ' <span class="tabular-nums opacity-70">' + f[2] + '</span></button>').join('');
-            document.getElementById('osLegend').textContent = osMode === 'quadro' ? 'Clique no círculo ao lado do item para marcar "layout pronto".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
+            document.getElementById('osLegend').textContent = osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
             const can = isAdmin || isPrinter;
             const match = (o) => !osSearch || (String(o.orderNo || '') + ' ' + (o.items || []).map(i => i.name + ' ' + (i.notes || '')).join(' ')).toLowerCase().includes(osSearch);
             const btn = (txt, fn, cls) => '<button type="button" onclick="' + fn + '" class="px-2.5 py-1 rounded-lg font-semibold text-xs border whitespace-nowrap ' + cls + '">' + txt + '</button>';
             const gSty = (k) => k === t0 ? { bar: 'bg-rose-600', side: 'border-rose-500' } : k === t1 ? { bar: 'bg-amber-500', side: 'border-amber-400' } : { bar: 'bg-slate-800', side: 'border-slate-700' };
             const gTitle = (k) => !k ? 'Sem data' : k === t0 ? 'Hoje · ' + osDM(k) : k === t1 ? 'Amanhã · ' + osDM(k) : osWeekday(k) + ' · ' + osDM(k);
             const dateChip = (o) => '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ' + (o.status === 'concluida' ? 'bg-slate-200 text-slate-600 border-slate-200' : o.deadline === t0 ? 'bg-rose-600 text-white border-rose-600' : o.deadline === t1 ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-800 text-white border-slate-800') + ' whitespace-nowrap">Enviar até ' + osDM(o.deadline) + (o.deadline ? ' (' + osWeekday(o.deadline).slice(0, 3).toLowerCase() + ')' : '') + '</span>';
-            const stBadge = (o) => { const pend = osPending(o); return o.status === 'concluida' ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-500 border-slate-200 whitespace-nowrap">Enviada</span>' : pend > 0 ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200 whitespace-nowrap">' + pend + (pend === 1 ? ' layout a fazer' : ' layouts a fazer') + '</span>' : '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-600 border-slate-300 whitespace-nowrap">✓ Layout feito</span>'; };
+            const stBadge = (o) => { const pend = osPending(o); return o.status === 'concluida' ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-500 border-slate-200 whitespace-nowrap">Enviada</span>' : pend > 0 ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200 whitespace-nowrap">' + pend + (pend === 1 ? ' layout a fazer' : ' layouts a fazer') + '</span>' : (o.printedAt ? osPrintedChip(o) : '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-600 border-slate-300 whitespace-nowrap">✓ Layout feito</span>'); };
             const itemLine = (o, i, idx) => {
                 const editable = can && o.status !== 'concluida';
                 let ck;
@@ -3314,6 +3357,8 @@
             const oActs = (o, cp) => {
                 let a = '';
                 if (can && o.status !== 'concluida') a += btn('Editar', "window.openOsModal('" + o.id + "')", 'text-slate-600 bg-white border-slate-300 hover:bg-slate-50') + ' ';
+                if (can && o.status !== 'concluida' && osPending(o) === 0 && !o.printedAt) a += btn('🖨 Impresso', "window.osMarkPrinted('" + o.id + "')", 'text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white border-emerald-200') + ' ';
+                if (isAdmin && o.status !== 'concluida' && o.printedAt) a += btn('Desfazer impresso', "window.osUnmarkPrinted('" + o.id + "')", 'text-slate-500 bg-white border-slate-300 hover:bg-slate-50') + ' ';
                 if (can && o.status !== 'concluida' && osPending(o) === 0) a += btn(cp ? 'Enviada' : 'Marcar como enviada', "window.osSetStatus('" + o.id + "','concluida')", 'text-white bg-[#4F46E5] hover:bg-[#4338CA] border-[#4F46E5]') + ' ';
                 if (isAdmin && o.status === 'concluida') a += btn('Reabrir', "window.osSetStatus('" + o.id + "','aberta')", 'text-slate-600 bg-white border-slate-300 hover:bg-slate-50') + ' ';
                 if (isAdmin) a += btn('Excluir', "window.osDelete('" + o.id + "')", 'text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white border-rose-200');
@@ -3324,7 +3369,7 @@
             if (osMode === 'quadro') {
                 const q = osList.filter(match);
                 const dsort = (x, y) => String(x.deadline || '9999').localeCompare(String(y.deadline || '9999'));
-                const qCard = (o) => '<div class="rounded-lg bg-white border border-slate-200 border-l-4 ' + gSty(o.status === 'concluida' ? '' : o.deadline || '').side + ' p-2.5 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1"><span class="text-xs font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + dateChip(o) + '</div>' + itemsOf(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o, true) + '</div></div>';
+                const qCard = (o) => '<div data-osid="' + qrEsc(String(o.id)) + '" data-drag="' + (can && (o.status !== 'concluida' || isAdmin) ? '1' : '0') + '" class="os-card rounded-lg bg-white border border-slate-200 border-l-4 ' + gSty(o.status === 'concluida' ? '' : o.deadline || '').side + ' p-2.5 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1"><span class="text-xs font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + dateChip(o) + '</div>' + (o.printedAt && o.status !== 'concluida' ? '<div class="mb-1">' + osPrintedChip(o) + '</div>' : '') + itemsOf(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o, true) + '</div></div>';
                 const colBody = (arr, grouped) => {
                     if (!arr.length) return '<div class="text-xs text-slate-400 text-center py-8">Nada aqui</div>';
                     if (!grouped) return arr.map(qCard).join('');
@@ -3332,12 +3377,13 @@
                     return gs.map(g => '<div class="rounded-md ' + gSty(g.k).bar + ' text-white px-2.5 py-1.5 flex items-center justify-between mt-1"><span class="text-xs font-extrabold">' + gTitle(g.k) + '</span><span class="text-[11px] font-bold bg-white/20 rounded-full px-2 py-0.5">' + g.list.length + '</span></div>' + g.list.map(qCard).join('')).join('');
                 };
                 let cols = [
-                    ['Fazer layout', 'bg-orange-500', q.filter(o => o.status !== 'concluida' && osPending(o) > 0).sort(dsort), true],
-                    ['Prontos para enviar', 'bg-[#4F46E5]', q.filter(o => o.status !== 'concluida' && osPending(o) === 0).sort(dsort), true],
-                    ['Enviadas (últimas 15)', 'bg-slate-500', q.filter(o => o.status === 'concluida').sort((a, b) => (b.concludedAt || 0) - (a.concludedAt || 0)).slice(0, 15), false]
+                    ['layout', 'Fazer layout', 'bg-orange-500', q.filter(o => o.status !== 'concluida' && osPending(o) > 0).sort(dsort), true],
+                    ['pronto', 'Prontos para enviar', 'bg-[#4F46E5]', q.filter(o => o.status !== 'concluida' && osPending(o) === 0).sort(dsort), true],
+                    ['enviada', 'Enviadas (últimas 15)', 'bg-slate-500', q.filter(o => o.status === 'concluida').sort((a, b) => (b.concludedAt || 0) - (a.concludedAt || 0)).slice(0, 15), false]
                 ];
-                if (designer) cols = cols.slice(0, 1);
-                box.innerHTML = '<div class="grid grid-cols-1 ' + (designer ? '' : 'lg:grid-cols-3 ') + 'gap-4 items-start">' + cols.map(c => '<div class="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden"><div class="px-3.5 py-3 flex items-center justify-between ' + c[1] + ' text-white"><h4 class="text-sm font-extrabold tracking-tight">' + c[0] + '</h4><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-0.5 tabular-nums">' + c[2].length + '</span></div><div class="p-2.5 space-y-2 overflow-y-auto" style="max-height:36rem;overscroll-behavior:contain">' + colBody(c[2], c[3]) + '</div></div>').join('') + '</div>';
+                if (designer) cols = cols.slice(0, 2);   // arte-final: fazer layout e imprimir os prontos
+                box.innerHTML = '<div class="grid grid-cols-1 ' + (cols.length === 3 ? 'lg:grid-cols-3 ' : 'lg:grid-cols-2 ') + 'gap-4 items-start">' + cols.map(c => '<div class="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden"><div class="px-3.5 py-3 flex items-center justify-between ' + c[2] + ' text-white"><h4 class="text-sm font-extrabold tracking-tight">' + c[1] + '</h4><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-0.5 tabular-nums">' + c[3].length + '</span></div><div data-oscol="' + c[0] + '" class="os-dropzone p-2.5 space-y-2 overflow-y-auto" style="max-height:36rem;overscroll-behavior:contain">' + colBody(c[3], c[4]) + '</div></div>').join('') + '</div>';
+                osBindBoard(box);
                 return;
             }
 
@@ -3366,6 +3412,81 @@
             else if (action === 'reabrir') { it.layout = 'aguardando'; it.layoutBy = ''; it.layoutDoneAt = null; }
             try { await osSave(o); } catch (e) { showCustomAlert('Não foi possível salvar:<br>' + e.message, 'Erro', 'error'); }
         };
+        const osPrintedChip = (o) => '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap" title="Registrado em Solicitações como impresso">🖨 Impresso' + (o.printedBy ? ' · ' + qrEsc(o.printedBy) : '') + (o.printedAt ? ' ' + osFmt(o.printedAt) : '') + '</span>';
+
+        // Quadro: arrastar o cartão entre "Fazer layout", "Prontos para enviar" e "Enviadas"
+        let osSortables = [];
+        function osBindBoard(box) {
+            osSortables.forEach(s => { try { s.destroy(); } catch (e) {} });
+            osSortables = [];
+            if (!window.Sortable || !(isAdmin || isPrinter)) return;
+            box.querySelectorAll('[data-oscol]').forEach(el => {
+                osSortables.push(Sortable.create(el, {
+                    group: 'osBoard', sort: false, draggable: '.os-card[data-drag="1"]', animation: 150,
+                    filter: 'button, a, input', preventOnFilter: false, ghostClass: 'os-ghost',
+                    delay: 180, delayOnTouchOnly: true,   // no celular: segurar um instante para arrastar (rolar continua normal)
+                    onEnd: (evt) => { if (evt.from !== evt.to) window.osMoveCard(evt.item.dataset.osid, evt.from.dataset.oscol, evt.to.dataset.oscol); }
+                }));
+            });
+        }
+        window.osMoveCard = async function(id, from, to) {
+            const src = osList.find(x => String(x.id) === String(id));
+            const back = () => window.renderOsView();
+            if (!src || !(isAdmin || isPrinter)) { back(); return; }
+            if (src.status === 'concluida' && !isAdmin) { showCustomAlert('Só a administração pode reabrir um pedido já enviado.', 'Acesso Negado', 'error'); back(); return; }
+            const o = JSON.parse(JSON.stringify(src)); const now = Date.now();
+            const allTo = (st) => (o.items || []).forEach(i => {
+                if (!i.needsLayout) return;
+                if (st === 'pronto' && i.layout !== 'pronto') { i.layout = 'pronto'; i.layoutBy = currentCollaborator; i.layoutDoneAt = now; }
+                if (st === 'aguardando') { i.layout = 'aguardando'; i.layoutBy = ''; i.layoutDoneAt = null; }
+            });
+            if (to === 'pronto') { allTo('pronto'); o.status = 'aberta'; }
+            else if (to === 'layout') {
+                if (!(await showCustomConfirm('Voltar os layouts do pedido <b>' + qrEsc(o.orderNo || '') + '</b> para "a fazer"?', 'Voltar para Fazer layout', 'warning', 'Sim, voltar'))) { back(); return; }
+                allTo('aguardando'); o.status = 'aberta';
+            } else if (to === 'enviada') {
+                if (osPending(o) > 0 && !(await showCustomConfirm('O pedido <b>' + qrEsc(o.orderNo || '') + '</b> ainda tem layout a fazer. Marcar os layouts como prontos e o pedido como enviado?', 'Marcar como enviado', 'warning', 'Sim, enviado'))) { back(); return; }
+                allTo('pronto'); o.status = 'concluida'; o.concludedAt = now; o.concludedBy = currentCollaborator;
+            } else { back(); return; }
+            try { await osSave(o); } catch (e) { showCustomAlert('Não foi possível salvar:<br>' + e.message, 'Erro', 'error'); back(); }
+        };
+
+        // "Impresso": registra cada item do pedido em Solicitações já como IMPRESSO (conta no Dashboard).
+        // Não mexe no estoque: o material impresso sai junto com o pedido.
+        window.osMarkPrinted = async function(id) {
+            if (!(isAdmin || isPrinter)) return;
+            const src = osList.find(x => String(x.id) === String(id)); if (!src || src.printedAt) return;
+            const o = JSON.parse(JSON.stringify(src));
+            const now = Date.now(), iso = new Date(now).toISOString();
+            const b = writeBatch(db); const ids = [];
+            (o.items || []).filter(i => i && i.name).forEach((i, k) => {
+                const inv = (i.productId ? inventory.find(x => x.id === i.productId) : null) || osFindProduct(i.name);
+                const pid = now + k; ids.push(pid);
+                b.set(doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pid)), {
+                    id: pid, productId: inv ? inv.id : (i.productId || null), productName: inv ? (inv.name || i.name) : i.name,
+                    productType: 'ecommerce', productImage: '', quantity: Math.max(1, parseInt(i.qty, 10) || 1),
+                    notes: 'Pedido ' + (o.orderNo || '') + (i.notes ? ' — ' + i.notes : ''),
+                    requester: currentCollaborator, status: 'impresso', date: iso, printedAt: now, printedBy: currentCollaborator,
+                    source: 'pedidos-ecommerce', osId: String(o.id), osOrderNo: o.orderNo || ''
+                });
+            });
+            if (!ids.length) { showCustomAlert('Este pedido não tem itens para registrar.', 'Atenção', 'warning'); return; }
+            o.printedAt = now; o.printedBy = currentCollaborator; o.printedPedidoIds = ids;
+            b.set(osDocRef(o.id), o);
+            try { await b.commit(); } catch (e) { showCustomAlert('Não foi possível registrar a impressão:<br>' + e.message, 'Erro', 'error'); }
+        };
+        window.osUnmarkPrinted = async function(id) {
+            if (!isAdmin) return;
+            const src = osList.find(x => String(x.id) === String(id)); if (!src || !src.printedAt) return;
+            if (!(await showCustomConfirm('Desfazer o "Impresso" do pedido <b>' + qrEsc(src.orderNo || '') + '</b>? Os registros dele em Solicitações serão apagados.', 'Desfazer impresso', 'warning', 'Sim, desfazer'))) return;
+            const o = JSON.parse(JSON.stringify(src));
+            const b = writeBatch(db);
+            (o.printedPedidoIds || []).forEach(pid => b.delete(doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pid))));
+            delete o.printedAt; delete o.printedBy; delete o.printedPedidoIds;
+            b.set(osDocRef(o.id), o);
+            try { await b.commit(); } catch (e) { showCustomAlert('Não foi possível desfazer:<br>' + e.message, 'Erro', 'error'); }
+        };
+
         window.osSetStatus = async function(id, status) {
             if (!(isAdmin || isPrinter)) return;
             const src = osList.find(x => String(x.id) === String(id)); if (!src) return;
@@ -3602,7 +3723,30 @@
                     `;
                 }).join('');
             lucide.createIcons({ root: document.getElementById('historyTableBody') });
+            renderPrintedStats();
             if (currentView === 'history') window.renderCharts();
+        }
+
+        // Impressos: Solicitações marcadas como "Impresso" (feitas na tela de Solicitações ou pelo botão do quadro de Pedidos)
+        function renderPrintedStats() {
+            const elT = document.getElementById('stat-printed-today'); if (!elT) return;
+            const now = new Date();
+            const sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const tOf = (p) => p.printedAt || p.producaoAt || new Date(p.date).getTime() || 0;
+            const printed = pedidosHistory.filter(p => p.status === 'impresso');
+            const sumSince = (ms) => printed.filter(p => tOf(p) >= ms).reduce((a, p) => a + (Number(p.quantity) || 0), 0);
+            elT.textContent = sumSince(sod);
+            document.getElementById('stat-printed-week').textContent = sumSince(sod - 6 * 86400000);
+            const last30 = printed.filter(p => tOf(p) >= sod - 29 * 86400000);
+            const by = {};
+            last30.forEach(p => { const k = p.productName || 'Sem nome'; by[k] = (by[k] || 0) + (Number(p.quantity) || 0); });
+            const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+            const total = rows.reduce((a, r) => a + r[1], 0);
+            document.getElementById('printedSummary').textContent = total ? total + (total === 1 ? ' unidade impressa' : ' unidades impressas') + ' em ' + rows.length + (rows.length === 1 ? ' produto' : ' produtos') : '';
+            const box = document.getElementById('printedTopList');
+            if (!rows.length) { box.innerHTML = '<div class="text-xs text-slate-400 font-medium text-center py-6">Nenhum material impresso nos últimos 30 dias.</div>'; return; }
+            const max = rows[0][1] || 1;
+            box.innerHTML = rows.slice(0, 12).map(r => '<div><div class="flex items-center justify-between gap-3 text-xs mb-1"><span class="font-semibold text-slate-800 truncate">' + qrEsc(r[0]) + '</span><span class="font-bold text-slate-900 tabular-nums">' + r[1] + '</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:' + Math.max(3, Math.round(r[1] / max * 100)) + '%"></div></div></div>').join('');
         }
 
         Chart.defaults.font.family = "'Inter', sans-serif";
@@ -3966,6 +4110,7 @@
             try {
                 const upd = { ...pedido, status: newStatus };
                 if (newStatus === 'producao') { upd.producaoBy = currentCollaborator; upd.producaoAt = Date.now(); }
+                else if (newStatus === 'impresso') { upd.printedBy = currentCollaborator; upd.printedAt = Date.now(); }
                 else if (newStatus === 'pendente') { delete upd.producaoBy; delete upd.producaoAt; }
                 await savePedidoToCloud(upd);
             }
@@ -4643,6 +4788,26 @@
         try { if (window.Chart) { Chart.defaults.color = dark ? '#94a3b8' : '#64748b'; } } catch (e) {}
     };
     try { if (document.documentElement.classList.contains('dark')) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0B1220'); } catch (e) {}
+
+    // ===== MENU DO TOPO: encaixa sem esconder Configurações =====
+    (function() {
+        const nav = document.getElementById('topNav'); if (!nav) return;
+        let raf = 0;
+        const fit = () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                nav.classList.remove('nav-compact');
+                if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add('nav-compact');
+            });
+        };
+        window.fitTopNav = fit;
+        window.addEventListener('resize', fit);
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(nav.parentElement);
+        // números (badges) aparecendo ou mudando também mudam a largura
+        new MutationObserver((list) => { if (list.some(m => m.target !== nav)) fit(); })
+            .observe(nav, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+        fit();
+    })();
 
     // ===== INSTALAR COMO APLICATIVO =====
     (function() {
