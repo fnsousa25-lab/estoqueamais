@@ -227,6 +227,12 @@
         html.dark .pr-bar-bg { background: #1f2937; } html.dark .pr-table { border-color: #334155; } html.dark .pr-table th { background: #0f172a; border-color: #334155; }
         html.dark .pr-table td { border-color: #1f2937; } html.dark .pr-note { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); color: #fcd34d; }
         html.dark .pr-chip.on { color: #a5b4fc; } html.dark .pr-sep { background: #334155; }
+        /* Link do arquivo do cliente nos pedidos (Layouts) */
+        .os-links { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+        .os-link { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; font-weight: 700; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: .45rem; padding: .2rem .55rem; text-decoration: none; }
+        .os-link:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+        html.dark .os-link { background: rgba(37,99,235,.18); border-color: rgba(96,165,250,.4); color: #93c5fd; }
+        html.dark .os-link:hover { background: #2563eb; color: #fff; }
         /* Quadro de pedidos: arrastar cartões entre colunas */
         .os-card[data-drag="1"] { cursor: grab; }
         .os-card[data-drag="1"]:active { cursor: grabbing; }
@@ -1101,6 +1107,15 @@
                             <div id="printedTopList" class="space-y-2.5"></div>
                         </div>
 
+                        <div id="prSection" class="hidden bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-200/80 bg-slate-50/70">
+                                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 text-slate-400"></i> Produção personalizada (Shopee / Mercado Livre)</h3>
+                                <p class="text-xs text-slate-500 font-medium mt-1 mb-3">Pedidos que o impressor marcou como "Impresso". Não mexe no estoque. Só o administrador vê.</p>
+                                <div id="prFilters"></div>
+                            </div>
+                            <div id="prBody" class="p-4"></div>
+                        </div>
+
                         <div id="stockAnalysisCard" class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="p-4 border-b border-slate-200/80 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                                 <div>
@@ -1214,6 +1229,10 @@
                                             <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Data de envio *</label>
                                             <input type="date" id="osDeadline" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-sm font-medium">
                                         </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Link do arquivo do cliente (opcional)</label>
+                                        <input type="text" id="osLink" autocomplete="off" placeholder="Cole aqui o link (Google Drive, WeTransfer, WhatsApp…). Mais de um: separe com espaço." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-sm font-medium">
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Observação geral (opcional)</label>
@@ -2594,7 +2613,7 @@
                     osList.forEach(o => (o.items || []).forEach(i => { i.needsLayout = true; if (i.layout !== 'pronto') i.layout = 'aguardando'; }));
                     osList.sort((x, y) => String(y.createdAt || '').localeCompare(String(x.createdAt || '')));
                     window.renderOsBadge();
-                    try { renderPrintedStats(); } catch (e) {}
+                    try { renderPrintedStats(); if (currentView === 'history') window.renderProdReport(); } catch (e) {}
                     if (currentView === 'os') window.renderOsView();
                 }, (error) => console.error("Erro ao ler O.S. Shopee:", error));
             } catch (e) { console.error(e); }
@@ -3385,14 +3404,21 @@
         window.osSetSearch = function(v) { osSearch = String(v || '').trim().toLowerCase(); window.renderOsView(); };
 
         let osMode = 'lista';
-        try { const m = localStorage.getItem('amv_os_mode'); if (['lista', 'cards', 'quadro', 'producao'].includes(m)) osMode = m; } catch (e) {}
+        try { const m = localStorage.getItem('amv_os_mode'); if (['lista', 'cards', 'quadro'].includes(m)) osMode = m; } catch (e) {}
         window.osSetMode = function(m) { osMode = m; try { localStorage.setItem('amv_os_mode', m); } catch (e) {} window.renderOsView(); };
 
-        // ===== PRODUÇÃO PERSONALIZADA (Layouts > Produção) =====
-        // Conta o que foi marcado como "Impresso" nos pedidos da Shopee / Mercado Livre. Não mexe no estoque.
+        // ===== PRODUÇÃO PERSONALIZADA (Dashboard) =====
+        // Fica no Dashboard (só administrador). Conta o que foi marcado como "Impresso" nos pedidos da Shopee / Mercado Livre. Não mexe no estoque.
         let prPeriod = 'mes', prStore = 'todas';
         try { const v = localStorage.getItem('amv_pr_period'); if (v) prPeriod = v; } catch (e) {}
-        window.prSet = function(k, v) { if (k === 'p') { prPeriod = v; try { localStorage.setItem('amv_pr_period', v); } catch (e) {} } else prStore = v; window.renderOsView(); };
+        window.prSet = function(k, v) { if (k === 'p') { prPeriod = v; try { localStorage.setItem('amv_pr_period', v); } catch (e) {} } else prStore = v; window.renderProdReport(); };
+        window.renderProdReport = function() {
+            const sec = document.getElementById('prSection'); if (!sec) return;
+            sec.classList.toggle('hidden', !isAdmin); if (!isAdmin) return;
+            document.getElementById('prFilters').innerHTML = prFiltersHTML();
+            const body = document.getElementById('prBody'); body.innerHTML = prReportHTML();
+            if (window.lucide) lucide.createIcons({ root: sec });
+        };
         const PR_PERIODS = [['hoje', 'Hoje'], ['7', '7 dias'], ['mes', 'Este mês'], ['mespassado', 'Mês passado'], ['30', '30 dias'], ['tudo', 'Tudo']];
         function prRange() {
             const n = new Date(), sod = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), day = 864e5;
@@ -3410,7 +3436,6 @@
             const [a, b] = prRange();
             return osList.filter(o => o.printedAt && o.printedAt >= a && o.printedAt < b)
                 .filter(o => prStore === 'todas' || (prStore === 'nd' ? !OS_STORE[o.store] : o.store === prStore))
-                .filter(o => !osSearch || (String(o.orderNo || '') + ' ' + prItems(o).map(i => i.name).join(' ')).toLowerCase().includes(osSearch))
                 .sort((x, y) => y.printedAt - x.printedAt);
         }
         function prFiltersHTML() {
@@ -3477,8 +3502,7 @@
             let doneToday = 0; osList.forEach(o => (o.items || []).forEach(i => { if (i.needsLayout && i.layout === 'pronto' && i.layoutDoneAt >= sodMs) doneToday++; }));
             document.getElementById('osStatDone').textContent = doneToday;
             const on = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#4F46E5] shadow-sm border border-slate-200', off = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 border border-transparent';
-            if (osMode === 'producao' && !isAdmin) osMode = 'lista';
-            document.getElementById('osModes').innerHTML = [['lista', 'Lista'], ['cards', 'Cartões'], ['quadro', 'Quadro']].concat(isAdmin ? [['producao', 'Produção']] : []).map(m => '<button type="button" onclick="window.osSetMode(\'' + m[0] + '\')" class="' + (osMode === m[0] ? on : off) + '">' + m[1] + '</button>').join('');
+            document.getElementById('osModes').innerHTML = [['lista', 'Lista'], ['cards', 'Cartões'], ['quadro', 'Quadro']].map(m => '<button type="button" onclick="window.osSetMode(\'' + m[0] + '\')" class="' + (osMode === m[0] ? on : off) + '">' + m[1] + '</button>').join('');
             const designer = (isPrinter || isImpressor) && !isAdmin;   // Arte-final e Impressor: só o que é deles
             const canPrint = isAdmin || isPrinter || isImpressor;
             let filters = [['abertas', 'Em aberto', open.length], ['layout', 'Aguardando layout', open.filter(o => osPending(o) > 0).length], ['concluidas', 'Enviadas', osList.filter(o => o.status === 'concluida').length], ['todas', 'Todas', osList.length]];
@@ -3487,7 +3511,6 @@
             const fb = document.getElementById('osFilters');
             fb.innerHTML = osMode === 'quadro' ? '<span class="text-xs font-semibold text-slate-500">Quadro por andamento</span>' : filters.map(f => '<button type="button" onclick="window.osSetFilter(\'' + f[0] + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (osFilter === f[0] ? 'bg-white text-[#4F46E5] border-slate-200 shadow-sm' : 'text-slate-500 border-transparent hover:text-slate-700') + '">' + f[1] + ' <span class="tabular-nums opacity-70">' + f[2] + '</span></button>').join('');
             document.getElementById('osLegend').textContent = (isImpressor && !isAdmin) ? 'Os pedidos em "Prontos para imprimir" já têm layout feito. Depois de imprimir, clique em "Impresso".' : osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
-            if (osMode === 'producao') { fb.innerHTML = prFiltersHTML(); document.getElementById('osLegend').textContent = 'Pedidos personalizados que o impressor marcou como "Impresso". Não mexe no estoque.'; box.innerHTML = prReportHTML(); if (window.lucide) lucide.createIcons({ root: box }); return; }
             const can = isAdmin || isPrinter;
             const match = (o) => !osSearch || (String(o.orderNo || '') + ' ' + (o.items || []).map(i => i.name + ' ' + (i.notes || '')).join(' ')).toLowerCase().includes(osSearch);
             const btn = (txt, fn, cls) => '<button type="button" onclick="' + fn + '" class="px-2.5 py-1 rounded-lg font-semibold text-xs border whitespace-nowrap ' + cls + '">' + txt + '</button>';
@@ -3522,7 +3545,7 @@
             if (osMode === 'quadro') {
                 const q = osList.filter(match);
                 const dsort = (x, y) => String(x.deadline || '9999').localeCompare(String(y.deadline || '9999'));
-                const qCard = (o) => '<div data-osid="' + qrEsc(String(o.id)) + '" data-drag="' + (can && (o.status !== 'concluida' || isAdmin) ? '1' : '0') + '" class="os-card rounded-lg bg-white border border-slate-200 border-l-4 ' + gSty(o.status === 'concluida' ? '' : o.deadline || '').side + ' p-2.5 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1"><span class="text-xs font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + dateChip(o) + '</div>' + (o.printedAt && o.status !== 'concluida' ? '<div class="mb-1">' + osPrintedChip(o) + '</div>' : '') + itemsOf(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o, true) + '</div></div>';
+                const qCard = (o) => '<div data-osid="' + qrEsc(String(o.id)) + '" data-drag="' + (can && (o.status !== 'concluida' || isAdmin) ? '1' : '0') + '" class="os-card rounded-lg bg-white border border-slate-200 border-l-4 ' + gSty(o.status === 'concluida' ? '' : o.deadline || '').side + ' p-2.5 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1"><span class="text-xs font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + dateChip(o) + '</div>' + (o.printedAt && o.status !== 'concluida' ? '<div class="mb-1">' + osPrintedChip(o) + '</div>' : '') + itemsOf(o) + osLinksHTML(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o, true) + '</div></div>';
                 const colBody = (arr, grouped) => {
                     if (!arr.length) return '<div class="text-xs text-slate-400 text-center py-8">Nada aqui</div>';
                     if (!grouped) return arr.map(qCard).join('');
@@ -3548,12 +3571,12 @@
             const gInfo = (g) => { const gp = g.list.filter(o => o.status !== 'concluida').reduce((a, o) => a + osPending(o), 0); return gp ? gp + (gp === 1 ? ' layout a fazer' : ' layouts a fazer') : g.list.length + (g.list.length === 1 ? ' pedido' : ' pedidos'); };
 
             if (osMode === 'cards') {
-                box.innerHTML = groups.map(g => '<div class="mb-8"><div class="flex items-center justify-between mb-3 px-4 py-2.5 rounded-lg ' + gSty(g.k).bar + ' text-white"><h4 class="text-base font-extrabold tracking-tight">' + gTitle(g.k) + '</h4><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-1">' + gInfo(g) + '</span></div><div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">' + g.list.map(o => '<div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1.5"><span class="text-sm font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + stBadge(o) + '</div>' + itemsOf(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o) + '</div></div>').join('') + '</div></div>').join('');
+                box.innerHTML = groups.map(g => '<div class="mb-8"><div class="flex items-center justify-between mb-3 px-4 py-2.5 rounded-lg ' + gSty(g.k).bar + ' text-white"><h4 class="text-base font-extrabold tracking-tight">' + gTitle(g.k) + '</h4><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-1">' + gInfo(g) + '</span></div><div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">' + g.list.map(o => '<div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm ' + (o.status === 'concluida' ? 'opacity-70' : '') + '"><div class="flex items-center justify-between gap-2 flex-wrap mb-1.5"><span class="text-sm font-bold text-slate-900">' + qrEsc(o.orderNo || '-') + '</span>' + stBadge(o) + '</div>' + itemsOf(o) + osLinksHTML(o) + (o.note ? '<div class="text-[11px] text-slate-500 mt-1"><b>Obs.:</b> ' + qrEsc(o.note) + '</div>' : '') + '<div class="flex flex-wrap gap-1.5 mt-2">' + oActs(o) + '</div></div>').join('') + '</div></div>').join('');
                 return;
             }
 
             // Lista compacta (uma linha por pedido)
-            box.innerHTML = '<div class="overflow-x-auto rounded-lg border border-slate-200"><table class="w-full text-left border-collapse min-w-[760px]"><thead><tr class="text-slate-500 text-[11px] uppercase tracking-wider bg-slate-50 border-b border-slate-200"><th class="px-3 py-2.5 font-semibold w-44">Pedido</th><th class="px-3 py-2.5 font-semibold">Itens e personalização</th><th class="px-3 py-2.5 font-semibold w-40">Situação</th><th class="px-3 py-2.5 font-semibold text-right w-60">Ações</th></tr></thead>' + groups.map(g => '<tbody><tr><td colspan="4" class="p-0 h-4 bg-white"></td></tr><tr><td colspan="4" class="px-4 py-2.5 ' + gSty(g.k).bar + ' text-white"><div class="flex items-center justify-between"><span class="text-base font-extrabold tracking-tight">' + gTitle(g.k) + '</span><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-1">' + gInfo(g) + '</span></div></td></tr>' + g.list.map(o => '<tr class="border-b border-slate-100 hover:bg-slate-50/70 align-top ' + (o.status === 'concluida' ? 'opacity-60' : '') + '"><td class="px-3 py-2 border-l-4 ' + gSty(g.k).side + '"><div class="text-sm font-bold text-slate-900 break-all">' + qrEsc(o.orderNo || '-') + '</div>' + (o.note ? '<div class="text-[11px] text-slate-500 mt-0.5 break-words">' + qrEsc(o.note) + '</div>' : '') + '</td><td class="px-3 py-2">' + itemsOf(o) + '</td><td class="px-3 py-2">' + stBadge(o) + '</td><td class="px-3 py-2 text-right"><div class="inline-flex flex-nowrap justify-end gap-1.5">' + oActs(o, true) + '</div></td></tr>').join('') + '</tbody>').join('') + '</table></div>';
+            box.innerHTML = '<div class="overflow-x-auto rounded-lg border border-slate-200"><table class="w-full text-left border-collapse min-w-[760px]"><thead><tr class="text-slate-500 text-[11px] uppercase tracking-wider bg-slate-50 border-b border-slate-200"><th class="px-3 py-2.5 font-semibold w-44">Pedido</th><th class="px-3 py-2.5 font-semibold">Itens e personalização</th><th class="px-3 py-2.5 font-semibold w-40">Situação</th><th class="px-3 py-2.5 font-semibold text-right w-60">Ações</th></tr></thead>' + groups.map(g => '<tbody><tr><td colspan="4" class="p-0 h-4 bg-white"></td></tr><tr><td colspan="4" class="px-4 py-2.5 ' + gSty(g.k).bar + ' text-white"><div class="flex items-center justify-between"><span class="text-base font-extrabold tracking-tight">' + gTitle(g.k) + '</span><span class="text-xs font-bold bg-white/20 rounded-full px-2.5 py-1">' + gInfo(g) + '</span></div></td></tr>' + g.list.map(o => '<tr class="border-b border-slate-100 hover:bg-slate-50/70 align-top ' + (o.status === 'concluida' ? 'opacity-60' : '') + '"><td class="px-3 py-2 border-l-4 ' + gSty(g.k).side + '"><div class="text-sm font-bold text-slate-900 break-all">' + qrEsc(o.orderNo || '-') + '</div>' + (o.note ? '<div class="text-[11px] text-slate-500 mt-0.5 break-words">' + qrEsc(o.note) + '</div>' : '') + osLinksHTML(o) + '</td><td class="px-3 py-2">' + itemsOf(o) + '</td><td class="px-3 py-2">' + stBadge(o) + '</td><td class="px-3 py-2 text-right"><div class="inline-flex flex-nowrap justify-end gap-1.5">' + oActs(o, true) + '</div></td></tr>').join('') + '</tbody>').join('') + '</table></div>';
         };
 
         async function osSave(o) { if (!currentUser) throw new Error('Sem conexão com a nuvem.'); await setDoc(osDocRef(o.id), o); }
@@ -3693,6 +3716,7 @@
             document.getElementById('osOrderNo').value = o ? (o.orderNo || '') : '';
             document.getElementById('osDeadline').value = o ? (o.deadline || '') : '';
             document.getElementById('osNote').value = o ? (o.note || '') : '';
+            document.getElementById('osLink').value = o ? (o.links || []).join(' ') : '';
             document.getElementById('osItemsBox').innerHTML = '';
             ((o && o.items && o.items.length) ? o.items : [null]).forEach(it => window.osAddItemRow(it || undefined));
             document.getElementById('osModal').classList.remove('hidden');
@@ -3700,6 +3724,14 @@
             setTimeout(() => { const f = document.getElementById('osOrderNo'); if (f) f.focus(); }, 50);
         };
         window.closeOsModal = function() { document.getElementById('osModal').classList.add('hidden'); osEditingId = null; };
+        // Link(s) do arquivo do cliente: aceita só http/https; "drive.google.com/..." vira https://
+        function osParseLinks(v) {
+            return String(v || '').split(/\s+/).map(s => s.trim()).filter(Boolean).map(s => /^https?:\/\//i.test(s) ? s : (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(s) ? 'https://' + s : '')).filter(s => { try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:'; } catch (e) { return false; } }).slice(0, 5);
+        }
+        function osLinksHTML(o) {
+            const ls = (o.links || []).filter(s => /^https?:\/\//i.test(s)); if (!ls.length) return '';
+            return '<div class="os-links">' + ls.map((s, k) => '<a href="' + qrEsc(s) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" class="os-link" title="' + qrEsc(s) + '">📎 ' + (ls.length > 1 ? 'Arquivo ' + (k + 1) : 'Arquivo do cliente') + '</a>').join('') + '</div>';
+        }
         let osStore = '';
         window.osSetStore = function(v) { osStore = v || ''; document.querySelectorAll('#osStoreBox button').forEach(b => b.classList.toggle('on', b.dataset.store === osStore)); };
         const OS_STORE = { shopee: 'Shopee', ml: 'Mercado Livre' };
@@ -3707,6 +3739,7 @@
             const orderNo = document.getElementById('osOrderNo').value.trim();
             const deadline = document.getElementById('osDeadline').value;
             const note = document.getElementById('osNote').value.trim();
+            const links = osParseLinks(document.getElementById('osLink').value);
             if (!osStore) { showCustomAlert('Escolha a loja do pedido: Shopee ou Mercado Livre.', 'Campo obrigatório', 'warning'); return; }
             if (!orderNo) { showCustomAlert('Informe o número do pedido.', 'Campo obrigatório', 'warning'); return; }
             if (!deadline) { showCustomAlert('Informe a data de envio.', 'Campo obrigatório', 'warning'); return; }
@@ -3741,10 +3774,10 @@
                 let o;
                 if (osEditingId) {
                     const src = osList.find(x => String(x.id) === osEditingId); o = JSON.parse(JSON.stringify(src || {}));
-                    o.orderNo = orderNo; o.deadline = deadline; o.note = note; o.items = items; o.store = osStore;
+                    o.orderNo = orderNo; o.deadline = deadline; o.note = note; o.items = items; o.store = osStore; o.links = links;
                 } else {
                     const now = Date.now();
-                    o = { id: now, store: osStore, orderNo: orderNo, deadline: deadline, note: note, items: items, status: 'aberta', createdAt: new Date(now).toISOString(), createdBy: currentCollaborator };
+                    o = { id: now, store: osStore, orderNo: orderNo, deadline: deadline, note: note, links: links, items: items, status: 'aberta', createdAt: new Date(now).toISOString(), createdBy: currentCollaborator };
                 }
                 await osSave(o);
                 window.closeOsModal();
@@ -3870,6 +3903,7 @@
                 }).join('');
             lucide.createIcons({ root: document.getElementById('historyTableBody') });
             renderPrintedStats();
+            try { window.renderProdReport(); } catch (e) {}
             if (currentView === 'history') window.renderCharts();
         }
 
