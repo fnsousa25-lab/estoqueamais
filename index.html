@@ -4960,7 +4960,7 @@
     })();
     </script>
     <script>
-    /* ===== ENFEITES DE NATAL (touca no logo, bolas penduradas e trenó) =====
+    /* ===== ENFEITES DE NATAL (touca no logo, bolas penduradas, trenó e pisca-pisca nos cards no modo escuro) =====
        Liga sozinho de 1º a 26 de dezembro, só no computador. Teste fora da data: ?festas=1 (desliga: ?festas=0). */
     (function () {
         try {
@@ -5043,6 +5043,78 @@
                 var sync = function () { var off = isOff(); document.body.classList.toggle('xm-off', off); btn.textContent = off ? '🎄 Ligar enfeites' : '🎄 Desligar enfeites'; };
                 btn.addEventListener('click', function () { try { if (isOff()) localStorage.removeItem(KEY); else localStorage.setItem(KEY, year); } catch (e) {} sync(); });
                 document.body.appendChild(btn); sync();
+
+                // ===== PISCA-PISCA NOS CARDS (só no modo escuro) =====
+                // Luzinhas contornando cada card, trocando de efeito sozinhas: onda, corrida, brilho aleatório, respiração e alternado.
+                var LC = ['#ff4d4d', '#ffd23f', '#3ddc84', '#4da3ff', '#ff7ad9'];
+                var lcss = ''
+                  + '.xl-layer{position:fixed;left:0;right:0;bottom:0;top:64px;pointer-events:none;z-index:30;overflow:hidden}'
+                  + '.xl-card{position:absolute;left:0;top:0}'
+                  + '.xl-b{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--c);box-shadow:0 0 5px 1px var(--c),0 0 12px 2px var(--c);opacity:.2;will-change:opacity}'
+                  + '.fx-onda .xl-b{animation:xlP 1.8s ease-in-out infinite;animation-delay:calc(var(--i) * -0.07s)}'
+                  + '.fx-corrida .xl-b{animation:xlC .9s linear infinite;animation-delay:calc(var(--k) * -0.3s)}'
+                  + '.fx-brilho .xl-b{animation:xlP calc(1.2s + var(--r) * 2.4s) ease-in-out infinite;animation-delay:calc(var(--r) * -4s)}'
+                  + '.fx-respira .xl-b{animation:xlP 3.2s ease-in-out infinite;animation-delay:calc(var(--j) * -0.8s)}'
+                  + '.fx-alterna .xl-b{animation:xlA 1.2s linear infinite;animation-delay:calc(var(--m) * -0.6s)}'
+                  + '@keyframes xlP{0%,100%{opacity:.15}50%{opacity:1}}'
+                  + '@keyframes xlC{0%,33%{opacity:1}34%,100%{opacity:.12}}'
+                  + '@keyframes xlA{0%,49%{opacity:1}50%,100%{opacity:.12}}'
+                  + 'body.xm-off .xl-layer{display:none}'
+                  + '@media (prefers-reduced-motion: reduce){.xl-b{animation:none!important;opacity:.85}}';
+                var lst = document.createElement('style'); lst.textContent = lcss; document.head.appendChild(lst);
+                var layer = null, boxes = new Map(), FX = ['fx-onda', 'fx-corrida', 'fx-brilho', 'fx-respira', 'fx-alterna'], fxi = 0, fxTimer = null, raf = 0;
+                var isDark = function () { return document.documentElement.classList.contains('dark'); };
+                var bulbs = function (w, h) {
+                    // contorno no sentido horário, uma luz a cada ~18px, pulando as curvas dos cantos
+                    var r = 10, gap = 18, pts = [], seg = function (x1, y1, x2, y2) {
+                        var len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / gap));
+                        for (var s = 0; s < n; s++) pts.push([x1 + (x2 - x1) * s / n, y1 + (y2 - y1) * s / n]);
+                    };
+                    seg(r, 0, w - r, 0); seg(w, r, w, h - r); seg(w - r, h, r, h); seg(0, h - r, 0, r);
+                    return pts.map(function (p, i) {
+                        return '<i class="xl-b" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--c:' + LC[i % 5] + ';--i:' + i + ';--k:' + (i % 3) + ';--j:' + (i % 4) + ';--m:' + (i % 2) + ';--r:' + Math.random().toFixed(2) + '"></i>';
+                    }).join('');
+                };
+                var cardsNow = function () {
+                    var all = Array.prototype.slice.call(document.querySelectorAll('#appWrapper .rounded-xl.shadow-sm, #appWrapper .rounded-2xl.shadow-sm'));
+                    return all.filter(function (el) {
+                        if (!el.offsetParent || el.closest('.fixed')) return false;
+                        var b = el.getBoundingClientRect();
+                        if (b.width < 140 || b.height < 60 || b.bottom < 40 || b.top > innerHeight + 40) return false;
+                        for (var p = el.parentElement; p; p = p.parentElement) if (all.indexOf(p) >= 0) return false; // só o card de fora
+                        return true;
+                    }).slice(0, 40);
+                };
+                var draw = function () {
+                    raf = 0; if (!layer) return;
+                    var top = layer.getBoundingClientRect().top, seen = new Set();
+                    cardsNow().forEach(function (el) {
+                        var b = el.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height), box = boxes.get(el);
+                        if (!box) { box = document.createElement('div'); box.className = 'xl-card'; layer.appendChild(box); boxes.set(el, box); }
+                        if (box._w !== w || box._h !== h) { box._w = w; box._h = h; box.innerHTML = bulbs(w, h); }
+                        box.style.transform = 'translate(' + Math.round(b.left) + 'px,' + Math.round(b.top - top) + 'px)';
+                        seen.add(el);
+                    });
+                    boxes.forEach(function (box, el) { if (!seen.has(el)) { box.remove(); boxes.delete(el); } });
+                };
+                var later = function () { if (!raf) raf = requestAnimationFrame(draw); };
+                var mo = new MutationObserver(function () { clearTimeout(mo._t); mo._t = setTimeout(later, 250); });
+                var on = function () {
+                    if (layer) return;
+                    layer = document.createElement('div'); layer.className = 'xl-layer ' + FX[fxi]; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
+                    window.addEventListener('scroll', later, true); window.addEventListener('resize', later);
+                    mo.observe(document.getElementById('appWrapper') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                    fxTimer = setInterval(function () { layer.classList.remove(FX[fxi]); fxi = (fxi + 1) % FX.length; layer.classList.add(FX[fxi]); }, 12000);
+                    draw();
+                };
+                var off = function () {
+                    if (!layer) return;
+                    window.removeEventListener('scroll', later, true); window.removeEventListener('resize', later);
+                    mo.disconnect(); clearInterval(fxTimer); layer.remove(); layer = null; boxes.clear();
+                };
+                var syncDark = function () { if (isDark()) on(); else off(); };
+                new MutationObserver(syncDark).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+                syncDark();
             };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
         } catch (e) {}
