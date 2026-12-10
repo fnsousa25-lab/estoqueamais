@@ -182,6 +182,51 @@
         html.dark .pp-row:hover, html.dark .pp-row.pp-on { background: rgba(79,70,229,.22); }
         html.dark .pp-name { color: #f1f5f9; } html.dark .pp-sku { background: #1f2937; border-color: #334155; color: #cbd5e1; }
         html.dark .pp-img { border-color: #334155; background: #1f2937; }
+        /* Loja no Novo pedido + Produção personalizada (Layouts > Produção) */
+        .os-store { display: inline-flex; gap: .4rem; flex-wrap: wrap; }
+        .os-store button { padding: .5rem 1rem; border-radius: .6rem; border: 2px solid #e2e8f0; background: #fff; font-size: .8125rem; font-weight: 700; color: #475569; cursor: pointer; }
+        .os-store button[data-store="shopee"].on { border-color: #ee4d2d; background: #fff1ee; color: #c2410c; }
+        .os-store button[data-store="ml"].on { border-color: #e6c200; background: #fff9c4; color: #7a5d00; }
+        .pr-filters { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+        .pr-chip { padding: .35rem .7rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; color: #64748b; border: 1px solid transparent; background: transparent; cursor: pointer; }
+        .pr-chip:hover { color: #334155; } .pr-chip.on { background: #fff; color: #4F46E5; border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+        .pr-sep { width: 1px; height: 1.2rem; background: #cbd5e1; margin: 0 .3rem; }
+        .pr-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .75rem; }
+        .pr-card { border: 1px solid #e2e8f0; border-radius: .75rem; padding: .85rem 1rem; background: #fff; border-top-width: 4px; }
+        .pr-card p { margin: 0; font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+        .pr-card strong { display: block; font-size: 1.6rem; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: .2rem; }
+        .pr-card span { font-size: .75rem; color: #64748b; font-weight: 600; }
+        .pr-card.c1 { border-top-color: #4F46E5; } .pr-card.c2 { border-top-color: #10b981; } .pr-card.c3 { border-top-color: #ee4d2d; } .pr-card.c4 { border-top-color: #e6c200; }
+        .pr-note { margin: .75rem 0 0; font-size: .75rem; font-weight: 600; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: .5rem; padding: .5rem .75rem; }
+        .pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; margin-top: 1rem; }
+        .pr-box { border: 1px solid #e2e8f0; border-radius: .75rem; padding: .9rem 1rem; background: #fff; }
+        .pr-box h4, .pr-head h4 { margin: 0 0 .75rem; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #475569; }
+        .pr-bar { margin-bottom: .6rem; } .pr-bar-t { display: flex; justify-content: space-between; gap: .75rem; font-size: .75rem; margin-bottom: .25rem; }
+        .pr-bar-t span { font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pr-bar-t b { color: #0f172a; white-space: nowrap; }
+        .pr-bar-bg { height: .5rem; border-radius: 99px; background: #f1f5f9; overflow: hidden; } .pr-bar-bg div { height: 100%; border-radius: 99px; }
+        .pr-empty { font-size: .75rem; color: #94a3b8; font-weight: 600; padding: .5rem 0; } .pr-empty.big { text-align: center; padding: 2.5rem 0; font-size: .875rem; }
+        .pr-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; } .pr-head h4 { margin: 0; }
+        .pr-dl { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: .5rem; border: 1px solid #cbd5e1; background: #fff; font-size: .75rem; font-weight: 700; color: #334155; cursor: pointer; }
+        .pr-dl:hover { border-color: #4F46E5; color: #4F46E5; }
+        .pr-table { margin-top: .6rem; border: 1px solid #e2e8f0; border-radius: .75rem; overflow-x: auto; }
+        .pr-table table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+        .pr-table th { text-align: left; font-size: .6875rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; background: #f8fafc; padding: .6rem .75rem; border-bottom: 1px solid #e2e8f0; }
+        .pr-table td { padding: .6rem .75rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; } .pr-table tr:last-child td { border-bottom: 0; }
+        .pr-table .r { text-align: right; } .pr-table .nw { white-space: nowrap; } .pr-table .b { font-weight: 700; color: #0f172a; }
+        .pr-store { font-size: .6875rem; font-weight: 700; padding: .15rem .5rem; border-radius: 99px; background: #f1f5f9; color: #64748b; }
+        .pr-store.shopee { background: #fff1ee; color: #c2410c; } .pr-store.ml { background: #fff9c4; color: #7a5d00; }
+        .pr-sub { margin: .15rem 0 0; font-size: .6875rem; font-weight: 600; color: #64748b; }
+        .pr-dash { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem; }
+        .pr-dash h5 { margin: 0 0 .6rem; font-size: .6875rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #475569; }
+        @media (max-width: 1023px) { .pr-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } .pr-grid { grid-template-columns: minmax(0,1fr); } }
+        @media (max-width: 640px) { .pr-dash { grid-template-columns: minmax(0,1fr); } }
+        html.dark .os-store button, html.dark .pr-card, html.dark .pr-box, html.dark .pr-dl, html.dark .pr-chip.on { background: #111827; border-color: #334155; color: #e2e8f0; }
+        html.dark .os-store button[data-store="shopee"].on { background: rgba(238,77,45,.18); border-color: #ee4d2d; color: #fdba74; }
+        html.dark .os-store button[data-store="ml"].on { background: rgba(230,194,0,.15); border-color: #e6c200; color: #fde047; }
+        html.dark .pr-card strong, html.dark .pr-bar-t b, html.dark .pr-table .b { color: #f1f5f9; } html.dark .pr-bar-t span, html.dark .pr-table td { color: #cbd5e1; }
+        html.dark .pr-bar-bg { background: #1f2937; } html.dark .pr-table { border-color: #334155; } html.dark .pr-table th { background: #0f172a; border-color: #334155; }
+        html.dark .pr-table td { border-color: #1f2937; } html.dark .pr-note { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); color: #fcd34d; }
+        html.dark .pr-chip.on { color: #a5b4fc; } html.dark .pr-sep { background: #334155; }
         /* Quadro de pedidos: arrastar cartões entre colunas */
         .os-card[data-drag="1"] { cursor: grab; }
         .os-card[data-drag="1"]:active { cursor: grabbing; }
@@ -991,8 +1036,9 @@
                                 <div class="h-1 bg-emerald-500"></div>
                                 <div class="p-4 flex items-center justify-between">
                                     <div>
-                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impressos Hoje</p>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Personalizados Hoje</p>
                                         <h3 id="stat-printed-today" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                        <p id="stat-printed-today-sub" class="pr-sub"></p>
                                     </div>
                                     <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center border border-emerald-200">
                                         <i data-lucide="printer" class="w-5 h-5"></i>
@@ -1003,8 +1049,9 @@
                                 <div class="h-1 bg-emerald-600"></div>
                                 <div class="p-4 flex items-center justify-between">
                                     <div>
-                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impressos 7 Dias</p>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Personalizados 7 Dias</p>
                                         <h3 id="stat-printed-week" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                        <p id="stat-printed-week-sub" class="pr-sub"></p>
                                     </div>
                                     <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center border border-emerald-200">
                                         <i data-lucide="printer" class="w-5 h-5"></i>
@@ -1047,7 +1094,7 @@
                         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
                             <div class="flex items-center justify-between gap-3 mb-4">
                                 <div>
-                                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Materiais Impressos (30 dias)</h3>
+                                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Impressos (30 dias)</h3>
                                     <p id="printedSummary" class="text-xs text-slate-500 font-medium mt-1"></p>
                                 </div>
                             </div>
@@ -1153,9 +1200,13 @@
                                     <button type="button" onclick="window.closeOsModal()" class="text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
                                 </div>
                                 <div class="p-5 space-y-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Loja *</label>
+                                        <div id="osStoreBox" class="os-store"><button type="button" data-store="shopee" onclick="window.osSetStore('shopee')">Shopee</button><button type="button" data-store="ml" onclick="window.osSetStore('ml')">Mercado Livre</button></div>
+                                    </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                         <div>
-                                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nº do pedido (Shopee ou Mercado Livre) *</label>
+                                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nº do pedido *</label>
                                             <input oninput="window.osCheckDup()" type="text" id="osOrderNo" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-sm font-medium">
                                             <p id="osDupWarn" class="hidden mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5"></p>
                                         </div>
@@ -2509,7 +2560,7 @@
                     });
                 }
                 pedidosFirstLoad = false;
-                pedidosHistory = snapshot.docs.map(doc => doc.data());
+                pedidosHistory = snapshot.docs.map(doc => doc.data()).filter(p => p.source !== 'pedidos-ecommerce');   // personalizados ficam em Layouts > Produção
                 pedidosHistory.sort((a, b) => new Date(b.date) - new Date(a.date)); 
                 const pendentes = pedidosHistory.filter(p => p.status === 'pendente').length;
                 ['badgePedidos', 'm-badgePedidos'].forEach(id => {
@@ -2543,6 +2594,7 @@
                     osList.forEach(o => (o.items || []).forEach(i => { i.needsLayout = true; if (i.layout !== 'pronto') i.layout = 'aguardando'; }));
                     osList.sort((x, y) => String(y.createdAt || '').localeCompare(String(x.createdAt || '')));
                     window.renderOsBadge();
+                    try { renderPrintedStats(); } catch (e) {}
                     if (currentView === 'os') window.renderOsView();
                 }, (error) => console.error("Erro ao ler O.S. Shopee:", error));
             } catch (e) { console.error(e); }
@@ -3333,8 +3385,84 @@
         window.osSetSearch = function(v) { osSearch = String(v || '').trim().toLowerCase(); window.renderOsView(); };
 
         let osMode = 'lista';
-        try { const m = localStorage.getItem('amv_os_mode'); if (['lista', 'cards', 'quadro'].includes(m)) osMode = m; } catch (e) {}
+        try { const m = localStorage.getItem('amv_os_mode'); if (['lista', 'cards', 'quadro', 'producao'].includes(m)) osMode = m; } catch (e) {}
         window.osSetMode = function(m) { osMode = m; try { localStorage.setItem('amv_os_mode', m); } catch (e) {} window.renderOsView(); };
+
+        // ===== PRODUÇÃO PERSONALIZADA (Layouts > Produção) =====
+        // Conta o que foi marcado como "Impresso" nos pedidos da Shopee / Mercado Livre. Não mexe no estoque.
+        let prPeriod = 'mes', prStore = 'todas';
+        try { const v = localStorage.getItem('amv_pr_period'); if (v) prPeriod = v; } catch (e) {}
+        window.prSet = function(k, v) { if (k === 'p') { prPeriod = v; try { localStorage.setItem('amv_pr_period', v); } catch (e) {} } else prStore = v; window.renderOsView(); };
+        const PR_PERIODS = [['hoje', 'Hoje'], ['7', '7 dias'], ['mes', 'Este mês'], ['mespassado', 'Mês passado'], ['30', '30 dias'], ['tudo', 'Tudo']];
+        function prRange() {
+            const n = new Date(), sod = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), day = 864e5;
+            if (prPeriod === 'hoje') return [sod, Infinity];
+            if (prPeriod === '7') return [sod - 6 * day, Infinity];
+            if (prPeriod === '30') return [sod - 29 * day, Infinity];
+            if (prPeriod === 'mespassado') return [new Date(n.getFullYear(), n.getMonth() - 1, 1).getTime(), new Date(n.getFullYear(), n.getMonth(), 1).getTime()];
+            if (prPeriod === 'tudo') return [0, Infinity];
+            return [new Date(n.getFullYear(), n.getMonth(), 1).getTime(), Infinity];
+        }
+        const prItems = (o) => (o.items || []).filter(i => i && i.name);
+        const prQty = (i) => Math.max(1, parseInt(i.qty, 10) || 1);
+        const prCat = (i) => { const p = i.productId ? inventory.find(x => x.id === i.productId) : null; return (p && p.category) || 'Sem categoria'; };
+        function prData() {
+            const [a, b] = prRange();
+            return osList.filter(o => o.printedAt && o.printedAt >= a && o.printedAt < b)
+                .filter(o => prStore === 'todas' || (prStore === 'nd' ? !OS_STORE[o.store] : o.store === prStore))
+                .filter(o => !osSearch || (String(o.orderNo || '') + ' ' + prItems(o).map(i => i.name).join(' ')).toLowerCase().includes(osSearch))
+                .sort((x, y) => y.printedAt - x.printedAt);
+        }
+        function prFiltersHTML() {
+            const chip = (k, v, t, on) => '<button type="button" onclick="window.prSet(\'' + k + '\',\'' + v + '\')" class="pr-chip' + (on ? ' on' : '') + '">' + t + '</button>';
+            return '<div class="pr-filters">' + PR_PERIODS.map(p => chip('p', p[0], p[1], prPeriod === p[0])).join('') + '<span class="pr-sep"></span>'
+                + [['todas', 'Todas as lojas'], ['shopee', 'Shopee'], ['ml', 'Mercado Livre'], ['nd', 'Sem loja']].map(s => chip('s', s[0], s[1], prStore === s[0])).join('') + '</div>';
+        }
+        function prBars(map, color, unit) {
+            const rows = Object.entries(map).sort((x, y) => y[1] - x[1]);
+            if (!rows.length) return '<div class="pr-empty">Nada no período.</div>';
+            const max = rows[0][1] || 1;
+            return rows.slice(0, 10).map(r => '<div class="pr-bar"><div class="pr-bar-t"><span>' + qrEsc(r[0]) + '</span><b>' + r[1] + (unit ? ' ' + unit : '') + '</b></div><div class="pr-bar-bg"><div style="width:' + Math.max(3, Math.round(r[1] / max * 100)) + '%;background:' + color + '"></div></div></div>').join('');
+        }
+        function prReportHTML() {
+            const list = prData();
+            const pieces = (o) => prItems(o).reduce((s, i) => s + prQty(i), 0);
+            const tot = list.reduce((s, o) => s + pieces(o), 0);
+            const st = { shopee: [0, 0], ml: [0, 0], nd: [0, 0] };
+            const byCat = {}, byProd = {}, byWho = {};
+            list.forEach(o => {
+                const k = OS_STORE[o.store] ? o.store : 'nd'; st[k][0]++; st[k][1] += pieces(o);
+                const who = o.printedBy || 'Sem nome'; byWho[who] = (byWho[who] || 0) + pieces(o);
+                prItems(o).forEach(i => { const c = prCat(i); byCat[c] = (byCat[c] || 0) + prQty(i); byProd[i.name] = (byProd[i.name] || 0) + prQty(i); });
+            });
+            const card = (t, v, s, cl) => '<div class="pr-card ' + cl + '"><p>' + t + '</p><strong>' + v + '</strong>' + (s ? '<span>' + s + '</span>' : '') + '</div>';
+            const ps = (n) => n + (n === 1 ? ' peça' : ' peças'), pd = (n) => n + (n === 1 ? ' pedido' : ' pedidos');
+            let html = '<div class="pr-cards">'
+                + card('Pedidos impressos', list.length, '', 'c1') + card('Peças impressas', tot, '', 'c2')
+                + card('Shopee', st.shopee[1], ps(st.shopee[1]).replace(/^\d+ /, '') + ' · ' + pd(st.shopee[0]), 'c3')
+                + card('Mercado Livre', st.ml[1], ps(st.ml[1]).replace(/^\d+ /, '') + ' · ' + pd(st.ml[0]), 'c4') + '</div>';
+            if (st.nd[0]) html += '<p class="pr-note">' + pd(st.nd[0]) + ' (' + ps(st.nd[1]) + ') sem loja informada: são pedidos antigos, de antes do campo "Loja". Edite o pedido para escolher a loja.</p>';
+            if (prPeriod === 'tudo' || prPeriod === 'mespassado') html += '<p class="pr-note">O sistema mostra os pedidos dos últimos 120 dias.</p>';
+            html += '<div class="pr-grid"><div class="pr-box"><h4>Por tipo (categoria)</h4>' + prBars(byCat, '#4F46E5') + '</div>'
+                + '<div class="pr-box"><h4>Por produto</h4>' + prBars(byProd, '#10b981') + '</div>'
+                + '<div class="pr-box"><h4>Por quem imprimiu</h4>' + prBars(byWho, '#f59e0b', 'peças') + '</div></div>';
+            html += '<div class="pr-head"><h4>Pedidos impressos no período</h4><button type="button" onclick="window.prExportCSV()" class="pr-dl"><i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar planilha</button></div>';
+            if (!list.length) return html + '<div class="pr-empty big">Nenhum pedido marcado como "Impresso" neste período.</div>';
+            html += '<div class="pr-table"><table><thead><tr><th>Impresso em</th><th>Pedido</th><th>Loja</th><th>Itens</th><th class="r">Peças</th><th>Impressor</th></tr></thead><tbody>'
+                + list.map(o => { const d = new Date(o.printedAt); return '<tr><td class="nw">' + d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '</td><td class="nw b">' + qrEsc(o.orderNo || '') + '</td><td class="nw"><span class="pr-store ' + (o.store || 'nd') + '">' + (OS_STORE[o.store] || 'Sem loja') + '</span></td><td>' + prItems(o).map(i => qrEsc(i.name) + ' <b>×' + prQty(i) + '</b>').join('<br>') + '</td><td class="r b">' + pieces(o) + '</td><td class="nw">' + qrEsc(o.printedBy || '') + '</td></tr>'; }).join('')
+                + '</tbody></table></div>';
+            return html;
+        }
+        window.prExportCSV = function() {
+            const list = prData();
+            if (!list.length) { showCustomAlert('Não há pedidos impressos neste período para baixar.', 'Nada para baixar', 'warning'); return; }
+            let csv = 'Data,Hora,Pedido,Loja,Produto,Categoria,Quantidade,Observação,Impressor\n';
+            list.forEach(o => { const d = new Date(o.printedAt); prItems(o).forEach(i => {
+                csv += '"' + d.toLocaleDateString('pt-BR') + '","' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '",' + csvCell(o.orderNo) + ',' + csvCell(OS_STORE[o.store] || 'Sem loja') + ',' + csvCell(i.name) + ',' + csvCell(prCat(i)) + ',' + prQty(i) + ',' + csvCell(i.notes || '') + ',' + csvCell(o.printedBy || '') + '\n';
+            }); });
+            const lbl = (PR_PERIODS.find(p => p[0] === prPeriod) || ['', 'periodo'])[1].toLowerCase().replace(/\s+/g, '_').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            downloadCSV(csv, 'producao_personalizada_' + lbl + '.csv');
+        };
 
         window.renderOsView = function() {
             const box = document.getElementById('osListBox'); if (!box) return;
@@ -3349,7 +3477,8 @@
             let doneToday = 0; osList.forEach(o => (o.items || []).forEach(i => { if (i.needsLayout && i.layout === 'pronto' && i.layoutDoneAt >= sodMs) doneToday++; }));
             document.getElementById('osStatDone').textContent = doneToday;
             const on = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#4F46E5] shadow-sm border border-slate-200', off = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 border border-transparent';
-            document.getElementById('osModes').innerHTML = [['lista', 'Lista'], ['cards', 'Cartões'], ['quadro', 'Quadro']].map(m => '<button type="button" onclick="window.osSetMode(\'' + m[0] + '\')" class="' + (osMode === m[0] ? on : off) + '">' + m[1] + '</button>').join('');
+            if (osMode === 'producao' && !isAdmin) osMode = 'lista';
+            document.getElementById('osModes').innerHTML = [['lista', 'Lista'], ['cards', 'Cartões'], ['quadro', 'Quadro']].concat(isAdmin ? [['producao', 'Produção']] : []).map(m => '<button type="button" onclick="window.osSetMode(\'' + m[0] + '\')" class="' + (osMode === m[0] ? on : off) + '">' + m[1] + '</button>').join('');
             const designer = (isPrinter || isImpressor) && !isAdmin;   // Arte-final e Impressor: só o que é deles
             const canPrint = isAdmin || isPrinter || isImpressor;
             let filters = [['abertas', 'Em aberto', open.length], ['layout', 'Aguardando layout', open.filter(o => osPending(o) > 0).length], ['concluidas', 'Enviadas', osList.filter(o => o.status === 'concluida').length], ['todas', 'Todas', osList.length]];
@@ -3358,6 +3487,7 @@
             const fb = document.getElementById('osFilters');
             fb.innerHTML = osMode === 'quadro' ? '<span class="text-xs font-semibold text-slate-500">Quadro por andamento</span>' : filters.map(f => '<button type="button" onclick="window.osSetFilter(\'' + f[0] + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (osFilter === f[0] ? 'bg-white text-[#4F46E5] border-slate-200 shadow-sm' : 'text-slate-500 border-transparent hover:text-slate-700') + '">' + f[1] + ' <span class="tabular-nums opacity-70">' + f[2] + '</span></button>').join('');
             document.getElementById('osLegend').textContent = (isImpressor && !isAdmin) ? 'Os pedidos em "Prontos para imprimir" já têm layout feito. Depois de imprimir, clique em "Impresso".' : osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
+            if (osMode === 'producao') { fb.innerHTML = prFiltersHTML(); document.getElementById('osLegend').textContent = 'Pedidos personalizados que o impressor marcou como "Impresso". Não mexe no estoque.'; box.innerHTML = prReportHTML(); if (window.lucide) lucide.createIcons({ root: box }); return; }
             const can = isAdmin || isPrinter;
             const match = (o) => !osSearch || (String(o.orderNo || '') + ' ' + (o.items || []).map(i => i.name + ' ' + (i.notes || '')).join(' ')).toLowerCase().includes(osSearch);
             const btn = (txt, fn, cls) => '<button type="button" onclick="' + fn + '" class="px-2.5 py-1 rounded-lg font-semibold text-xs border whitespace-nowrap ' + cls + '">' + txt + '</button>';
@@ -3480,32 +3610,20 @@
             if (!(isAdmin || isPrinter || isImpressor)) return;
             const src = osList.find(x => String(x.id) === String(id)); if (!src || src.printedAt) return;
             const o = JSON.parse(JSON.stringify(src));
-            const now = Date.now(), iso = new Date(now).toISOString();
-            const b = writeBatch(db); const ids = [];
-            (o.items || []).filter(i => i && i.name).forEach((i, k) => {
-                const inv = (i.productId ? inventory.find(x => x.id === i.productId) : null) || osFindProduct(i.name);
-                const pid = now + k; ids.push(pid);
-                b.set(doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pid)), {
-                    id: pid, productId: inv ? inv.id : (i.productId || null), productName: inv ? (inv.name || i.name) : i.name,
-                    productType: 'ecommerce', productImage: '', quantity: Math.max(1, parseInt(i.qty, 10) || 1),
-                    notes: 'Pedido ' + (o.orderNo || '') + (i.notes ? ' — ' + i.notes : ''),
-                    requester: currentCollaborator, status: 'impresso', date: iso, printedAt: now, printedBy: currentCollaborator,
-                    source: 'pedidos-ecommerce', osId: String(o.id), osOrderNo: o.orderNo || ''
-                });
-            });
-            if (!ids.length) { showCustomAlert('Este pedido não tem itens para registrar.', 'Atenção', 'warning'); return; }
-            o.printedAt = now; o.printedBy = currentCollaborator; o.printedPedidoIds = ids;
-            b.set(osDocRef(o.id), o);
-            try { await b.commit(); } catch (e) { showCustomAlert('Não foi possível registrar a impressão:<br>' + e.message, 'Erro', 'error'); }
+            const items = (o.items || []).filter(i => i && i.name);
+            if (!items.length) { showCustomAlert('Este pedido não tem itens para registrar.', 'Atenção', 'warning'); return; }
+            o.printedAt = Date.now(); o.printedBy = currentCollaborator;
+            o.printedQty = items.reduce((a, i) => a + Math.max(1, parseInt(i.qty, 10) || 1), 0);
+            try { await osSave(o); } catch (e) { showCustomAlert('Não foi possível registrar a impressão:<br>' + e.message, 'Erro', 'error'); }
         };
         window.osUnmarkPrinted = async function(id) {
             if (!isAdmin) return;
             const src = osList.find(x => String(x.id) === String(id)); if (!src || !src.printedAt) return;
-            if (!(await showCustomConfirm('Desfazer o "Impresso" do pedido <b>' + qrEsc(src.orderNo || '') + '</b>? Os registros dele em Solicitações serão apagados.', 'Desfazer impresso', 'warning', 'Sim, desfazer'))) return;
+            if (!(await showCustomConfirm('Desfazer o "Impresso" do pedido <b>' + qrEsc(src.orderNo || '') + '</b>? Ele sai da contagem de Produção.', 'Desfazer impresso', 'warning', 'Sim, desfazer'))) return;
             const o = JSON.parse(JSON.stringify(src));
             const b = writeBatch(db);
             (o.printedPedidoIds || []).forEach(pid => b.delete(doc(db, 'artifacts', appId, 'public', 'data', 'pedidos', String(pid))));
-            delete o.printedAt; delete o.printedBy; delete o.printedPedidoIds;
+            delete o.printedAt; delete o.printedBy; delete o.printedPedidoIds; delete o.printedQty;
             b.set(osDocRef(o.id), o);
             try { await b.commit(); } catch (e) { showCustomAlert('Não foi possível desfazer:<br>' + e.message, 'Erro', 'error'); }
         };
@@ -3571,6 +3689,7 @@
             osEditingId = id ? String(id) : null;
             const o = id ? osList.find(x => String(x.id) === String(id)) : null;
             document.getElementById('osModalTitle').textContent = o ? 'Editar Pedido' : 'Novo Pedido';
+            window.osSetStore(o ? (o.store || '') : '');
             document.getElementById('osOrderNo').value = o ? (o.orderNo || '') : '';
             document.getElementById('osDeadline').value = o ? (o.deadline || '') : '';
             document.getElementById('osNote').value = o ? (o.note || '') : '';
@@ -3581,11 +3700,15 @@
             setTimeout(() => { const f = document.getElementById('osOrderNo'); if (f) f.focus(); }, 50);
         };
         window.closeOsModal = function() { document.getElementById('osModal').classList.add('hidden'); osEditingId = null; };
+        let osStore = '';
+        window.osSetStore = function(v) { osStore = v || ''; document.querySelectorAll('#osStoreBox button').forEach(b => b.classList.toggle('on', b.dataset.store === osStore)); };
+        const OS_STORE = { shopee: 'Shopee', ml: 'Mercado Livre' };
         window.saveOs = async function() {
             const orderNo = document.getElementById('osOrderNo').value.trim();
             const deadline = document.getElementById('osDeadline').value;
             const note = document.getElementById('osNote').value.trim();
-            if (!orderNo) { showCustomAlert('Informe o número do pedido (Shopee ou Mercado Livre).', 'Campo obrigatório', 'warning'); return; }
+            if (!osStore) { showCustomAlert('Escolha a loja do pedido: Shopee ou Mercado Livre.', 'Campo obrigatório', 'warning'); return; }
+            if (!orderNo) { showCustomAlert('Informe o número do pedido.', 'Campo obrigatório', 'warning'); return; }
             if (!deadline) { showCustomAlert('Informe a data de envio.', 'Campo obrigatório', 'warning'); return; }
             const rows = [...document.querySelectorAll('#osItemsBox .osrow')];
             const items = [];
@@ -3618,10 +3741,10 @@
                 let o;
                 if (osEditingId) {
                     const src = osList.find(x => String(x.id) === osEditingId); o = JSON.parse(JSON.stringify(src || {}));
-                    o.orderNo = orderNo; o.deadline = deadline; o.note = note; o.items = items;
+                    o.orderNo = orderNo; o.deadline = deadline; o.note = note; o.items = items; o.store = osStore;
                 } else {
                     const now = Date.now();
-                    o = { id: now, orderNo: orderNo, deadline: deadline, note: note, items: items, status: 'aberta', createdAt: new Date(now).toISOString(), createdBy: currentCollaborator };
+                    o = { id: now, store: osStore, orderNo: orderNo, deadline: deadline, note: note, items: items, status: 'aberta', createdAt: new Date(now).toISOString(), createdBy: currentCollaborator };
                 }
                 await osSave(o);
                 window.closeOsModal();
@@ -3754,22 +3877,30 @@
         function renderPrintedStats() {
             const elT = document.getElementById('stat-printed-today'); if (!elT) return;
             const now = new Date();
-            const sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), d7 = sod - 6 * 864e5, d30 = sod - 29 * 864e5;
+            // reposição de estoque (Solicitações marcadas como impresso)
             const tOf = (p) => p.printedAt || p.producaoAt || new Date(p.date).getTime() || 0;
-            const printed = pedidosHistory.filter(p => p.status === 'impresso');
-            const sumSince = (ms) => printed.filter(p => tOf(p) >= ms).reduce((a, p) => a + (Number(p.quantity) || 0), 0);
-            elT.textContent = sumSince(sod);
-            document.getElementById('stat-printed-week').textContent = sumSince(sod - 6 * 86400000);
-            const last30 = printed.filter(p => tOf(p) >= sod - 29 * 86400000);
-            const by = {};
-            last30.forEach(p => { const k = p.productName || 'Sem nome'; by[k] = (by[k] || 0) + (Number(p.quantity) || 0); });
-            const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
-            const total = rows.reduce((a, r) => a + r[1], 0);
-            document.getElementById('printedSummary').textContent = total ? total + (total === 1 ? ' unidade impressa' : ' unidades impressas') + ' em ' + rows.length + (rows.length === 1 ? ' produto' : ' produtos') : '';
-            const box = document.getElementById('printedTopList');
-            if (!rows.length) { box.innerHTML = '<div class="text-xs text-slate-400 font-medium text-center py-6">Nenhum material impresso nos últimos 30 dias.</div>'; return; }
-            const max = rows[0][1] || 1;
-            box.innerHTML = rows.slice(0, 12).map(r => '<div><div class="flex items-center justify-between gap-3 text-xs mb-1"><span class="font-semibold text-slate-800 truncate">' + qrEsc(r[0]) + '</span><span class="font-bold text-slate-900 tabular-nums">' + r[1] + '</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:' + Math.max(3, Math.round(r[1] / max * 100)) + '%"></div></div></div>').join('');
+            const rep = pedidosHistory.filter(p => p.status === 'impresso');
+            const repSince = (ms) => rep.filter(p => tOf(p) >= ms).reduce((a, p) => a + (Number(p.quantity) || 0), 0);
+            // personalizados (Layouts > Impresso)
+            const cus = osList.filter(o => o.printedAt);
+            const cusSince = (ms) => cus.filter(o => o.printedAt >= ms).reduce((a, o) => a + (o.items || []).filter(i => i && i.name).reduce((s, i) => s + Math.max(1, parseInt(i.qty, 10) || 1), 0), 0);
+            elT.textContent = cusSince(sod);
+            document.getElementById('stat-printed-week').textContent = cusSince(d7);
+            document.getElementById('stat-printed-today-sub').textContent = 'Reposição de estoque: ' + repSince(sod);
+            document.getElementById('stat-printed-week-sub').textContent = 'Reposição de estoque: ' + repSince(d7);
+            const byC = {}, byR = {};
+            cus.filter(o => o.printedAt >= d30).forEach(o => (o.items || []).filter(i => i && i.name).forEach(i => { byC[i.name] = (byC[i.name] || 0) + Math.max(1, parseInt(i.qty, 10) || 1); }));
+            rep.filter(p => tOf(p) >= d30).forEach(p => { const k = p.productName || 'Sem nome'; byR[k] = (byR[k] || 0) + (Number(p.quantity) || 0); });
+            const sum = (m) => Object.values(m).reduce((a, v) => a + v, 0);
+            const tc = sum(byC), tr = sum(byR);
+            document.getElementById('printedSummary').textContent = (tc || tr) ? tc + ' personalizados · ' + tr + ' de reposição de estoque' : '';
+            const bars = (m, color) => {
+                const rows = Object.entries(m).sort((a, b) => b[1] - a[1]); if (!rows.length) return '<div class="text-xs text-slate-400 font-medium py-3">Nada nos últimos 30 dias.</div>';
+                const max = rows[0][1] || 1;
+                return rows.slice(0, 6).map(r => '<div><div class="flex items-center justify-between gap-3 text-xs mb-1"><span class="font-semibold text-slate-800 truncate">' + qrEsc(r[0]) + '</span><span class="font-bold text-slate-900 tabular-nums">' + r[1] + '</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="background:' + color + ';width:' + Math.max(3, Math.round(r[1] / max * 100)) + '%"></div></div></div>').join('');
+            };
+            document.getElementById('printedTopList').innerHTML = '<div class="pr-dash"><div><h5>Personalizados (Shopee / Mercado Livre)</h5><div class="space-y-2.5">' + bars(byC, '#4F46E5') + '</div></div><div><h5>Reposição de estoque</h5><div class="space-y-2.5">' + bars(byR, '#10b981') + '</div></div></div>';
         }
 
         Chart.defaults.font.family = "'Inter', sans-serif";
