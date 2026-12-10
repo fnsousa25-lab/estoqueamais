@@ -4961,11 +4961,11 @@
     </script>
     <script>
     /* ===== ENFEITES DE NATAL (touca no logo, bolas penduradas e trenó) =====
-       Liga sozinho de 15 a 26 de dezembro, só no computador. Teste fora da data: ?festas=1 (desliga: ?festas=0). */
+       Liga sozinho de 1º a 26 de dezembro, só no computador. Teste fora da data: ?festas=1 (desliga: ?festas=0). */
     (function () {
         try {
             var qs = new URLSearchParams(location.search), force = qs.get('festas');
-            var d = new Date(), inDate = d.getMonth() === 11 && d.getDate() >= 15 && d.getDate() <= 26;
+            var d = new Date(), inDate = d.getMonth() === 11 && d.getDate() <= 26;
             if (force === '0' || (!inDate && force !== '1')) return;
             if (!window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return;
             var KEY = 'amvFestasOff', year = String(d.getFullYear());
