@@ -233,6 +233,59 @@
         .os-link:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
         html.dark .os-link { background: rgba(37,99,235,.18); border-color: rgba(96,165,250,.4); color: #93c5fd; }
         html.dark .os-link:hover { background: #2563eb; color: #fff; }
+        /* Loja do lote na tela de bipar + escolha da loja + chips */
+        .scan-store { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; padding: .65rem 1rem; border-bottom: 1px solid #e2e8f0; background: #fff; }
+        .scan-store-lbl { font-size: .6875rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #475569; }
+        .scan-store-btns { display: flex; gap: .4rem; flex: 1; }
+        .scan-store-btns button, .store-pick-btns button { flex: 1; padding: .55rem .5rem; border-radius: .6rem; border: 2px solid #e2e8f0; background: #fff; font-weight: 800; font-size: .875rem; color: #475569; cursor: pointer; }
+        .scan-store-btns button[data-store="shopee"].on, .store-pick-btns button[data-s="shopee"]:hover { border-color: #ee4d2d; background: #ee4d2d; color: #fff; }
+        .scan-store-btns button[data-store="ml"].on, .store-pick-btns button[data-s="ml"]:hover { border-color: #e6c200; background: #ffe600; color: #2d3277; }
+        .scan-store-hint { width: 100%; font-size: .6875rem; font-weight: 700; color: #64748b; }
+        .scan-store.is-shopee { background: #fff4f1; border-bottom-color: #f9c4b8; } .scan-store.is-shopee .scan-store-hint { color: #c2410c; }
+        .scan-store.is-ml { background: #fffbd6; border-bottom-color: #f0dc6a; } .scan-store.is-ml .scan-store-hint { color: #7a5d00; }
+        .scan-store.is-none { background: #fffbeb; } .scan-store.is-none .scan-store-hint { color: #b45309; }
+        .scan-store.need { animation: storeShake .45s; background: #fee2e2; } .scan-store.need .scan-store-hint { color: #b91c1c; }
+        @keyframes storeShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .store-pick { position: fixed; inset: 0; z-index: 120; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .store-pick-box { background: #fff; border-radius: 1rem; padding: 1.25rem; width: 100%; max-width: 22rem; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+        .store-pick-box h4 { margin: 0 0 1rem; font-size: .95rem; font-weight: 800; color: #0f172a; line-height: 1.35; }
+        .store-pick-btns { display: flex; gap: .5rem; } .store-pick-btns button { padding: .9rem .5rem; }
+        .store-pick-cancel { margin-top: .75rem; width: 100%; padding: .5rem; border: 0; background: transparent; font-weight: 700; color: #64748b; cursor: pointer; font-size: .8125rem; }
+        .sale-store { display: inline-block; font-size: .625rem; font-weight: 800; padding: .1rem .45rem; border-radius: 99px; vertical-align: middle; margin-left: .25rem; }
+        .pp-stock.pp-cus { color: #7c3aed; }
+        .sale-store.shopee { background: #fff1ee; color: #c2410c; border: 1px solid #fbc8b9; } .sale-store.ml { background: #fff9c4; color: #6b5300; border: 1px solid #f0dc6a; }
+        /* Produto personalizado (sem estoque) */
+        .cus-toggle { display: flex; gap: .65rem; align-items: flex-start; padding: .75rem .85rem; border: 1px solid #ddd6fe; background: #f5f3ff; border-radius: .75rem; cursor: pointer; }
+        .cus-toggle input { margin-top: .2rem; width: 1rem; height: 1rem; accent-color: #7c3aed; flex-shrink: 0; }
+        .cus-toggle b { display: block; font-size: .8125rem; color: #4c1d95; } .cus-toggle small { display: block; font-size: .6875rem; color: #6d28d9; font-weight: 500; margin-top: .15rem; line-height: 1.4; }
+        .inv-tabs { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: .75rem; background: #eef0f4; border: 1px solid #e2e8f0; }
+        .inv-tabs button { padding: .45rem 1rem; border-radius: .55rem; border: 0; background: transparent; font-size: .8125rem; font-weight: 700; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+        .inv-tabs button.on { background: #fff; color: #4F46E5; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .inv-count { font-size: .6875rem; background: #ede9fe; color: #6d28d9; border-radius: 99px; padding: 0 .45rem; }
+        .cus-wrap { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem; }
+        #view-inventory.inv-custom > :not(#invTabs):not(#customCatalog) { display: none !important; }
+        #view-inventory.inv-custom > #customCatalog { display: block; }
+        body.lite #invTabs, body.lite #customCatalog { display: none !important; }
+        .cus-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+        .cus-head h3 { margin: 0; font-size: .95rem; font-weight: 800; color: #0f172a; } .cus-head p { margin: .2rem 0 0; font-size: .75rem; color: #64748b; font-weight: 500; max-width: 40rem; }
+        .cus-head input { padding: .5rem .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; font-size: .8125rem; min-width: 14rem; outline: none; }
+        .cus-head input:focus { border-color: #4F46E5; }
+        .cus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+        .cus-card { display: flex; align-items: center; gap: .75rem; padding: .6rem; border: 1px solid #e2e8f0; border-radius: .75rem; background: #fff; }
+        .cus-card img, .cus-noimg { width: 3.5rem; height: 3.5rem; border-radius: .55rem; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0; background: #f8fafc; }
+        .cus-noimg { display: flex; align-items: center; justify-content: center; font-size: .625rem; font-weight: 700; color: #cbd5e1; }
+        .cus-info { min-width: 0; flex: 1; } .cus-info b { display: block; font-size: .8125rem; color: #0f172a; line-height: 1.25; }
+        .cus-info span { display: block; font-size: .6875rem; color: #64748b; margin-top: .2rem; } .cus-info code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .3rem; padding: 0 .3rem; }
+        .cus-acts { display: flex; gap: .3rem; } .cus-acts button { padding: .4rem; border-radius: .45rem; border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; }
+        .cus-acts button:hover { color: #0f172a; background: #f1f5f9; } .cus-acts button.del { color: #e11d48; border-color: #fecdd3; } .cus-acts button.del:hover { background: #e11d48; color: #fff; }
+        .cus-empty { grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; font-size: .8125rem; color: #94a3b8; font-weight: 600; }
+        html.dark .scan-store, html.dark .store-pick-box, html.dark .cus-wrap, html.dark .cus-card, html.dark .inv-tabs button.on, html.dark .cus-acts button, html.dark .cus-head input { background: #111827; border-color: #334155; color: #e2e8f0; }
+        html.dark .scan-store-btns button, html.dark .store-pick-btns button { background: #1f2937; border-color: #334155; color: #e2e8f0; }
+        html.dark .scan-store.is-shopee { background: rgba(238,77,45,.12); } html.dark .scan-store.is-ml { background: rgba(230,194,0,.1); } html.dark .scan-store.is-none { background: rgba(245,158,11,.1); }
+        html.dark .store-pick-box h4, html.dark .cus-head h3, html.dark .cus-info b { color: #f1f5f9; }
+        html.dark .inv-tabs { background: #0f172a; border-color: #334155; } html.dark .inv-tabs button.on { color: #a5b4fc; }
+        html.dark .cus-toggle { background: rgba(124,58,237,.12); border-color: rgba(167,139,250,.35); } html.dark .cus-toggle b { color: #ddd6fe; } html.dark .cus-toggle small { color: #c4b5fd; }
+        html.dark .cus-card img, html.dark .cus-noimg, html.dark .cus-info code { background: #1f2937; border-color: #334155; }
         /* Quadro de pedidos: arrastar cartões entre colunas */
         .os-card[data-drag="1"] { cursor: grab; }
         .os-card[data-drag="1"]:active { cursor: grabbing; }
@@ -771,6 +824,14 @@
                                 <button type="button" id="liteListBtn" onclick="liteShowList()" class="lh-act"><span class="lh-ico lh-i3"><i data-lucide="package"></i></span><span class="lh-txt"><b id="liteListBtnT">Ver estoque</b><small>Lista completa de produtos</small></span><i data-lucide="chevron-down" class="lh-chev" id="liteListChev"></i></button>
                             </div>
                         </div>
+                        <div id="invTabs" class="inv-tabs"><button type="button" data-tab="stock" onclick="window.setInvTab('stock')">Estoque</button><button type="button" data-tab="custom" onclick="window.setInvTab('custom')">Personalizados <span id="invCustomCount" class="inv-count">0</span></button></div>
+                        <div id="customCatalog" class="cus-wrap">
+                            <div class="cus-head">
+                                <div><h3>Produtos personalizados</h3><p>Feitos sob encomenda. Não têm estoque: aparecem só na busca do Novo pedido (Layouts) e no relatório de Produção.</p></div>
+                                <input type="text" id="customSearch" placeholder="Buscar personalizado..." oninput="window.renderCustomCatalog()" autocomplete="off">
+                            </div>
+                            <div id="customGrid" class="cus-grid"></div>
+                        </div>
                         <!-- Faixa de 3 KPIs Corporativos -->
                         <div class="lite-hide grid grid-cols-3 gap-3 sm:gap-4">
                             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm">
@@ -1020,6 +1081,7 @@
                                     <div>
                                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Saídas de Hoje</p>
                                         <h3 id="stat-sales-today" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                        <p id="stat-sales-today-sub" class="pr-sub"></p>
                                     </div>
                                     <div class="w-10 h-10 bg-indigo-50 text-[#4F46E5] rounded-lg flex items-center justify-center border border-indigo-100">
                                         <i data-lucide="calendar" class="w-5 h-5"></i>
@@ -1032,6 +1094,7 @@
                                     <div>
                                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Últimos 7 Dias</p>
                                         <h3 id="stat-sales-week" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0</h3>
+                                        <p id="stat-sales-week-sub" class="pr-sub"></p>
                                     </div>
                                     <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center border border-purple-100">
                                         <i data-lucide="calendar-days" class="w-5 h-5"></i>
@@ -1105,6 +1168,14 @@
                                 </div>
                             </div>
                             <div id="printedTopList" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
+                            <div class="mb-4">
+                                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Saídas do estoque por loja (30 dias)</h3>
+                                <p id="salesStoreSummary" class="text-xs text-slate-500 font-medium mt-1"></p>
+                            </div>
+                            <div id="salesStoreBox"></div>
                         </div>
 
                         <div id="prSection" class="hidden bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
@@ -1579,6 +1650,10 @@
                 <input type="hidden" id="itemId">
                 <input type="hidden" id="itemType" value="ecommerce">
                 <div class="space-y-4">
+                    <label class="cus-toggle">
+                        <input type="checkbox" id="itemCustom" onchange="window.itemCustomChanged()">
+                        <span><b>Produto personalizado (sem estoque)</b><small>Feito sob encomenda, como adesivo com logo do cliente. Não tem quantidade, não aparece como esgotado e fica na aba "Personalizados".</small></span>
+                    </label>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nome do Produto *</label>
                         <input type="text" required id="itemName" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-900 font-medium text-sm" placeholder="Ex: Pizza 90x60"/>
@@ -1685,6 +1760,11 @@
                     <p id="scanSubtitle" class="text-slate-500 text-xs mt-0.5 font-medium">Aponte a câmera para o código QR do produto.</p>
                 </div>
                 <button onclick="requestCloseScan()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 p-2 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="scanStoreBar" class="scan-store">
+                <span class="scan-store-lbl">Loja deste lote</span>
+                <div class="scan-store-btns"><button type="button" data-store="shopee" onclick="scanSetStore('shopee')">Shopee</button><button type="button" data-store="ml" onclick="scanSetStore('ml')">Mercado Livre</button></div>
+                <span id="scanStoreHint" class="scan-store-hint">Escolha a loja antes de dar baixa</span>
             </div>
 
             <div class="overflow-y-auto no-scrollbar">
@@ -2983,6 +3063,12 @@
             if(currentView !== 'settings') window.switchView(currentView); 
         };
 
+        // Personalizado: esconde quantidade e estoque mínimo (não tem estoque)
+        window.itemCustomChanged = function() {
+            const on = document.getElementById('itemCustom').checked, q = document.getElementById('itemQuantity'), m = document.getElementById('itemMinStock');
+            q.closest('div').classList.toggle('hidden', on); m.closest('div').classList.toggle('hidden', on);
+            if (on) { q.removeAttribute('required'); if (q.value === '') q.value = 0; } else q.setAttribute('required', '');
+        };
         window.openModal = function(id = null) {
             const title = document.getElementById('modalTitle');
             const submitBtn = document.getElementById('submitBtn');
@@ -3000,6 +3086,7 @@
                 document.getElementById('itemCategory').value = item.category || '';
                 document.getElementById('itemQuantity').value = item.quantity;
                 document.getElementById('itemMinStock').value = item.minStock > 0 ? item.minStock : '';
+                document.getElementById('itemCustom').checked = item.type === 'personalizado';
                 document.getElementById('itemImageData').value = item.image || '';
                 if (item.image) { imagePreview.src = item.image; imagePreviewContainer.classList.remove('hidden'); }
                 else imagePreviewContainer.classList.add('hidden');
@@ -3011,9 +3098,11 @@
                 document.getElementById('itemImageData').value = '';
                 window.updateCategoryDropdowns(); 
                 imagePreviewContainer.classList.add('hidden');
+                document.getElementById('itemCustom').checked = invTab === 'custom';
                 title.textContent = 'Novo Produto';
                 submitBtn.textContent = 'Confirmar Registro';
             }
+            window.itemCustomChanged();
             modal.classList.remove('hidden');
             void modal.offsetWidth;
             modal.classList.remove('opacity-0');
@@ -3115,10 +3204,12 @@
         window.recordSale = async function(id) {
             const item = inventory.find(i => i.id === id);
             if (item && item.quantity > 0) {
+                const store = await window.chooseStore('Baixa de 1 un. de ' + (item.name || 'produto') + ': para qual loja foi?');
+                if (!store) return;
                 try {
                     await adjustStock(item, -1);
                     await saveSaleToCloud({
-                        id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '',
+                        id: Date.now(), store: store, productId: item.id, name: item.name || '', sku: item.sku || '',
                         category: item.category || '', quantity: 1, date: new Date().toISOString(), collaborator: currentCollaborator 
                     });
                 } catch (error) {
@@ -3242,7 +3333,7 @@
         window.exportInventoryCSV = function() {
             if (inventory.length === 0) { showCustomAlert("Não existem produtos no inventário para exportar.", "Inventário Vazio", "warning"); return; }
             let csvContent = "Nome,SKU,Categoria,Estoque,Estado\n";
-            inventory.forEach(item => {
+            inventory.filter(item => item.type !== 'personalizado').forEach(item => {
                 let status = item.quantity === 0 ? "Esgotado" : (item.quantity <= thrOf(item) ? "Estoque Baixo" : "Em Estoque");
                 csvContent += `${csvCell(item.name)},${csvCell(item.sku)},${csvCell(item.category)},${item.quantity},"${status}"\n`;
             });
@@ -3251,10 +3342,10 @@
 
         window.exportSalesCSV = function() {
             if (salesHistory.length === 0) { showCustomAlert("Não há histórico de saídas registrado para exportar.", "Histórico Vazio", "warning"); return; }
-            let csvContent = "Data,Hora,Produto,SKU,Categoria,Colaborador,Quantidade\n";
+            let csvContent = "Data,Hora,Loja,Produto,SKU,Categoria,Colaborador,Quantidade\n";
             salesHistory.forEach(sale => {
                 const d = new Date(sale.date);
-                csvContent += `"${d.toLocaleDateString('pt-BR')}","${d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}",${csvCell(sale.name)},${csvCell(sale.sku)},${csvCell(sale.category)},${csvCell(sale.collaborator || 'Sistema')},${sale.quantity}\n`;
+                csvContent += `"${d.toLocaleDateString('pt-BR')}","${d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}",${csvCell(SALE_STORE[sale.store] || 'Sem loja')},${csvCell(sale.name)},${csvCell(sale.sku)},${csvCell(sale.category)},${csvCell(sale.collaborator || 'Sistema')},${sale.quantity}\n`;
             });
             downloadCSV(csvContent, "historico_vendas.csv");
         };
@@ -3326,9 +3417,9 @@
                     name: document.getElementById('itemName').value,
                     sku: document.getElementById('itemSku').value,
                     category: document.getElementById('itemCategory').value,
-                    type: 'ecommerce', 
-                    quantity: parseInt(document.getElementById('itemQuantity').value) || 0,
-                    minStock: Math.max(0, parseInt(document.getElementById('itemMinStock').value) || 0),
+                    type: document.getElementById('itemCustom').checked ? 'personalizado' : 'ecommerce',
+                    quantity: document.getElementById('itemCustom').checked ? 0 : (parseInt(document.getElementById('itemQuantity').value) || 0),
+                    minStock: document.getElementById('itemCustom').checked ? 0 : Math.max(0, parseInt(document.getElementById('itemMinStock').value) || 0),
                     image: document.getElementById('itemImageData').value
                 };
                 const oldItem = idVal ? inventory.find(i => i.id === newItem.id) : null;
@@ -3688,11 +3779,11 @@
             };
             row.querySelector('.os-name').addEventListener('input', upd);
             row.querySelector('.os-name').addEventListener('change', upd);
-            window.attachProductPicker(row.querySelector('.os-name'), () => { upd(); const qty = row.querySelector('.os-qty'); if (qty) { qty.focus(); qty.select(); } });
+            window.attachProductPicker(row.querySelector('.os-name'), () => { upd(); const qty = row.querySelector('.os-qty'); if (qty) { qty.focus(); qty.select(); } }, { os: true });
             box.appendChild(row);
             upd();
         };
-        const osFindProduct = (v) => { const q = String(v || '').trim().toLowerCase(); if (!q) return null; return inventory.find(i => (i.type || 'ecommerce') === 'ecommerce' && ((i.name || '').trim().toLowerCase() === q || (i.sku || '').trim().toLowerCase() === q)) || null; };
+        const osFindProduct = (v) => { const q = String(v || '').trim().toLowerCase(); if (!q) return null; return inventory.find(i => ['ecommerce', 'personalizado'].includes(i.type || 'ecommerce') && ((i.name || '').trim().toLowerCase() === q || (i.sku || '').trim().toLowerCase() === q)) || null; };
         window.osDup = function(orderNo) {
             const n = String(orderNo || '').trim().toLowerCase(); if (!n) return null;
             const same = osList.filter(x => String(x.orderNo || '').trim().toLowerCase() === n && String(x.id) !== String(osEditingId || ''));
@@ -3857,13 +3948,18 @@
             const startOfWeek = startOfToday - (7 * 24 * 60 * 60 * 1000); 
 
             let salesTodayCount = 0, salesWeekCount = 0;
+            const byStT = { shopee: 0, ml: 0, nd: 0 }, byStW = { shopee: 0, ml: 0, nd: 0 };
             salesHistory.forEach(sale => {
-                const t = new Date(sale.date).getTime();
-                if (t >= startOfToday) salesTodayCount += sale.quantity;
-                if (t >= startOfWeek) salesWeekCount += sale.quantity;
+                const t = new Date(sale.date).getTime(), k = SALE_STORE[sale.store] ? sale.store : 'nd';
+                if (t >= startOfToday) { salesTodayCount += sale.quantity; byStT[k] += sale.quantity; }
+                if (t >= startOfWeek) { salesWeekCount += sale.quantity; byStW[k] += sale.quantity; }
             });
             document.getElementById('stat-sales-today').textContent = salesTodayCount;
             document.getElementById('stat-sales-week').textContent = salesWeekCount;
+            const subTxt = (b) => 'Shopee ' + b.shopee + ' · ML ' + b.ml + (b.nd ? ' · sem loja ' + b.nd : '');
+            document.getElementById('stat-sales-today-sub').textContent = subTxt(byStT);
+            document.getElementById('stat-sales-week-sub').textContent = subTxt(byStW);
+            try { renderSalesByStore(); } catch (e) {}
 
             let filteredHistory = salesHistory;
             const startVal = document.getElementById('historyStartDate').value;
@@ -3875,7 +3971,7 @@
                     let ok = true;
                     if (startVal) ok = ok && (sd >= startVal);
                     if (endVal) ok = ok && (sd <= endVal);
-                    if (searchVal) ok = ok && ((sale.name || '').toLowerCase().includes(searchVal) || (sale.sku || '').toLowerCase().includes(searchVal) || (sale.category || '').toLowerCase().includes(searchVal));
+                    if (searchVal) ok = ok && ((sale.name || '').toLowerCase().includes(searchVal) || (sale.sku || '').toLowerCase().includes(searchVal) || (sale.category || '').toLowerCase().includes(searchVal) || (SALE_STORE[sale.store] || '').toLowerCase().includes(searchVal));
                     return ok;
                 });
             }
@@ -3893,7 +3989,7 @@
                     return `
                         <tr class="hover:bg-slate-50/80 transition-colors">
                             <td class="px-4 py-3 text-xs text-slate-500">${formattedDate}</td>
-                            <td class="px-4 py-3 font-semibold text-slate-900">${qrEsc(sale.name || 'Sem nome')}</td>
+                            <td class="px-4 py-3 font-semibold text-slate-900">${qrEsc(sale.name || 'Sem nome')} ${saleStoreChip(sale.store)}</td>
                             <td class="px-4 py-3"><span class="font-mono text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">${qrEsc(sale.sku || '-')}</span></td>
                             <td class="px-4 py-3 text-xs text-slate-500">${qrEsc(sale.category || '-')}</td>
                             <td class="px-4 py-3 font-semibold text-[#4F46E5] text-xs">${qrEsc(sale.collaborator || 'Sistema')}</td>
@@ -3908,6 +4004,20 @@
         }
 
         // Impressos: Solicitações marcadas como "Impresso" (feitas na tela de Solicitações ou pelo botão do quadro de Pedidos)
+        function renderSalesByStore() {
+            const box = document.getElementById('salesStoreBox'); if (!box) return;
+            const n = new Date(), d30 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - 29 * 864e5;
+            const by = { shopee: {}, ml: {}, nd: {} }, tot = { shopee: 0, ml: 0, nd: 0 };
+            salesHistory.forEach(s => { if (new Date(s.date).getTime() < d30) return; const k = SALE_STORE[s.store] ? s.store : 'nd'; const nm = s.name || 'Sem nome'; by[k][nm] = (by[k][nm] || 0) + (Number(s.quantity) || 0); tot[k] += Number(s.quantity) || 0; });
+            document.getElementById('salesStoreSummary').textContent = 'Shopee: ' + tot.shopee + ' un. · Mercado Livre: ' + tot.ml + ' un.' + (tot.nd ? ' · sem loja (antes desta mudança): ' + tot.nd + ' un.' : '');
+            const bars = (m, color) => {
+                const rows = Object.entries(m).sort((a, b) => b[1] - a[1]); if (!rows.length) return '<div class="text-xs text-slate-400 font-medium py-3">Nenhuma saída nos últimos 30 dias.</div>';
+                const max = rows[0][1] || 1;
+                return rows.slice(0, 8).map(r => '<div><div class="flex items-center justify-between gap-3 text-xs mb-1"><span class="font-semibold text-slate-800 truncate">' + qrEsc(r[0]) + '</span><span class="font-bold text-slate-900 tabular-nums">' + r[1] + '</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="background:' + color + ';width:' + Math.max(3, Math.round(r[1] / max * 100)) + '%"></div></div></div>').join('');
+            };
+            box.innerHTML = '<div class="pr-dash"><div><h5><span class="sale-store shopee">Shopee</span> ' + tot.shopee + ' un.</h5><div class="space-y-2.5">' + bars(by.shopee, '#ee4d2d') + '</div></div><div><h5><span class="sale-store ml">Mercado Livre</span> ' + tot.ml + ' un.</h5><div class="space-y-2.5">' + bars(by.ml, '#e6c200') + '</div></div></div>';
+        }
+
         function renderPrintedStats() {
             const elT = document.getElementById('stat-printed-today'); if (!elT) return;
             const now = new Date();
@@ -4077,7 +4187,25 @@
             if (currentView === 'pedidos') window.renderPedidosView(); 
         }
 
+        let invTab = 'stock';
+        window.setInvTab = function(t) { invTab = t === 'custom' ? 'custom' : 'stock'; window.renderCustomCatalog(); };
+        window.renderCustomCatalog = function() {
+            const v = document.getElementById('view-inventory'); if (!v) return;
+            v.classList.toggle('inv-custom', invTab === 'custom');
+            document.querySelectorAll('#invTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === invTab));
+            const all = inventory.filter(i => i.type === 'personalizado');
+            document.getElementById('invCustomCount').textContent = all.length;
+            if (invTab !== 'custom') return;
+            const q = (document.getElementById('customSearch').value || '').trim().toLowerCase();
+            const list = all.filter(i => !q || ((i.name || '') + ' ' + (i.sku || '') + ' ' + (i.category || '')).toLowerCase().includes(q)).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+            const grid = document.getElementById('customGrid');
+            if (!list.length) { grid.innerHTML = '<div class="cus-empty">' + (all.length ? 'Nenhum personalizado encontrado.' : 'Nenhum produto personalizado ainda. Clique em "Novo Produto" e marque "Produto personalizado", ou edite um produto do estoque e marque essa opção.') + '</div>'; return; }
+            grid.innerHTML = list.map(i => '<div class="cus-card">' + (i.image ? '<img src="' + qrEsc(i.image) + '" alt="">' : '<div class="cus-noimg">sem foto</div>') + '<div class="cus-info"><b>' + qrEsc(i.name || 'Sem nome') + '</b><span>' + (i.sku ? '<code>' + qrEsc(i.sku) + '</code> ' : '') + qrEsc(i.category || '') + '</span></div>'
+                + (isAdmin ? '<div class="cus-acts"><button type="button" title="Editar" onclick="openModal(' + i.id + ')"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button><button type="button" title="Arquivar" class="del" onclick="window.openDeleteModal(' + i.id + ')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>' : '') + '</div>').join('');
+            if (window.lucide) lucide.createIcons({ root: grid });
+        };
         function renderTable() {
+            try { window.renderCustomCatalog(); } catch (e) {}
             updateStockSortIndicator();
             const activeInv = getActiveInventory();
             const filtered = activeInv.filter(item => {
@@ -4155,8 +4283,8 @@
         // ===== BUSCA DE PRODUTO COM FOTO =====
         // Liga a um campo de texto: digitando, abre uma lista com foto, nome, SKU e estoque dos produtos do e-commerce.
         const ppNorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const ppProducts = (all) => all ? inventory.slice() : inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce');
-        const ppStock = (it) => { const q = it.quantity || 0; const cls = q === 0 ? 'pp-out' : q <= thrOf(it) ? 'pp-low' : 'pp-ok'; return '<span class="pp-stock ' + cls + '">Estoque: ' + q + '</span>'; };
+        const ppProducts = (mode) => mode === 'all' ? inventory.filter(i => i.type !== 'personalizado') : mode === 'os' ? inventory.filter(i => ['ecommerce', 'personalizado'].includes(i.type || 'ecommerce')) : inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce');
+        const ppStock = (it) => { if (it.type === 'personalizado') return '<span class="pp-stock pp-cus">Personalizado</span>'; const q = it.quantity || 0; const cls = q === 0 ? 'pp-out' : q <= thrOf(it) ? 'pp-low' : 'pp-ok'; return '<span class="pp-stock ' + cls + '">Estoque: ' + q + '</span>'; };
         const ppImg = (it) => it && it.image ? '<img class="pp-img" src="' + qrEsc(it.image) + '" alt="">' : '<div class="pp-img pp-noimg">sem foto</div>';
         window.ppCard = (it) => it ? '<div class="pp-card">' + ppImg(it) + '<div class="min-w-0"><div class="pp-name">' + qrEsc(it.name || 'Sem nome') + '</div><div class="pp-meta">' + (it.sku ? '<span class="pp-sku">' + qrEsc(it.sku) + '</span>' : '') + ppStock(it) + (it.category ? '<span>' + qrEsc(it.category) + '</span>' : '') + '</div></div></div>' : '';
         let ppDrop = null, ppActive = null;
@@ -4175,7 +4303,7 @@
             if (!ppActive) return;
             const q = ppNorm(ppActive.input.value).trim();
             const words = q.split(/\s+/).filter(Boolean);
-            let list = ppProducts(ppActive.all).filter(it => { const hay = ppNorm((it.name || '') + ' ' + (it.sku || '') + ' ' + (it.category || '')); return words.every(w => hay.includes(w)); });
+            let list = ppProducts(ppActive.mode).filter(it => { const hay = ppNorm((it.name || '') + ' ' + (it.sku || '') + ' ' + (it.category || '')); return words.every(w => hay.includes(w)); });
             list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
             ppActive.list = list.slice(0, 60); ppActive.idx = Math.min(ppActive.idx, ppActive.list.length - 1);
             if (!ppDrop) { ppDrop = document.createElement('div'); ppDrop.className = 'pp-drop'; ppDrop.addEventListener('mousedown', e => e.preventDefault()); document.body.appendChild(ppDrop); }
@@ -4195,7 +4323,7 @@
         window.attachProductPicker = function(input, onPick, opts) {
             if (!input || input.dataset.pp) return; input.dataset.pp = '1';
             input.setAttribute('autocomplete', 'off'); input.removeAttribute('list');
-            const open = () => { if (ppActive && ppActive.input !== input) ppClose(); ppActive = ppActive || { input, onPick, idx: 0, list: [], all: !!(opts && opts.all) }; ppRender(); };
+            const open = () => { if (ppActive && ppActive.input !== input) ppClose(); ppActive = ppActive || { input, onPick, idx: 0, list: [], mode: opts && opts.all ? 'all' : opts && opts.os ? 'os' : 'stock' }; ppRender(); };
             input.addEventListener('focus', open);
             input.addEventListener('click', open);
             input.addEventListener('input', () => { open(); ppActive.idx = 0; ppRender(); });
@@ -4384,7 +4512,7 @@
             const select = document.getElementById('inboundProductId');
             if (!select) return;
             const currentVal = select.value;
-            select.innerHTML = '<option value="">Selecione o item no catálogo...</option>' + inventory.map(item => `<option value="${item.id}">${qrEsc(item.name || 'Sem nome')} (${qrEsc(item.sku || '-')}) • Saldo: ${item.quantity}</option>`).join('');
+            select.innerHTML = '<option value="">Selecione o item no catálogo...</option>' + inventory.filter(i => i.type !== 'personalizado').map(item => `<option value="${item.id}">${qrEsc(item.name || 'Sem nome')} (${qrEsc(item.sku || '-')}) • Saldo: ${item.quantity}</option>`).join('');
             if (currentVal) select.value = currentVal;
 
             const dateInput = document.getElementById('inboundDate');
@@ -4604,6 +4732,39 @@
             } catch (e) {}
         }
 
+        // ===== LOJA DAS SAÍDAS (Shopee / Mercado Livre) =====
+        // A pessoa escolhe a loja do lote uma vez na tela de bipar; o sistema lembra a última escolha.
+        const SALE_STORE = { shopee: 'Shopee', ml: 'Mercado Livre' };
+        let scanStore = '';
+        try { const s = localStorage.getItem('amv_scan_store'); if (SALE_STORE[s]) scanStore = s; } catch (e) {}
+        function scanPaintStore() {
+            const bar = document.getElementById('scanStoreBar'); if (!bar) return;
+            bar.querySelectorAll('button[data-store]').forEach(b => b.classList.toggle('on', b.dataset.store === scanStore));
+            bar.classList.toggle('is-shopee', scanStore === 'shopee'); bar.classList.toggle('is-ml', scanStore === 'ml'); bar.classList.toggle('is-none', !scanStore);
+            bar.classList.remove('need');
+            document.getElementById('scanStoreHint').textContent = scanStore ? 'As baixas vão para ' + SALE_STORE[scanStore] : 'Escolha a loja antes de dar baixa';
+        }
+        window.scanSetStore = function(s) { scanStore = SALE_STORE[s] ? s : ''; try { localStorage.setItem('amv_scan_store', scanStore); } catch (e) {} scanPaintStore(); };
+        function scanNeedStore() {
+            const bar = document.getElementById('scanStoreBar'); if (!bar) return;
+            bar.classList.remove('need'); void bar.offsetWidth; bar.classList.add('need');
+            document.getElementById('scanStoreHint').textContent = 'Toque em Shopee ou Mercado Livre para continuar';
+            try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+        }
+        // Escolher a loja na hora (botão "Dar baixa" da tabela do estoque)
+        window.chooseStore = function(title) {
+            return new Promise(resolve => {
+                const ov = document.createElement('div'); ov.className = 'store-pick';
+                ov.innerHTML = '<div class="store-pick-box"><h4>' + qrEsc(title || 'Para qual loja foi?') + '</h4><div class="store-pick-btns"><button type="button" data-s="shopee">Shopee</button><button type="button" data-s="ml">Mercado Livre</button></div><button type="button" class="store-pick-cancel" data-s="">Cancelar</button></div>';
+                const done = (v) => { ov.remove(); document.removeEventListener('keydown', esc); resolve(v); };
+                const esc = (e) => { if (e.key === 'Escape') done(''); };
+                ov.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) done(b.dataset.s); else if (e.target === ov) done(''); });
+                document.addEventListener('keydown', esc);
+                document.body.appendChild(ov);
+            });
+        };
+        const saleStoreChip = (s) => SALE_STORE[s] ? '<span class="sale-store ' + s + '">' + SALE_STORE[s] + '</span>' : '';
+
         function qrEcommerceItems() { return inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce'); }
 
         function scanFindItem(raw) {
@@ -4616,6 +4777,7 @@
         }
 
         function scanShowState(name) {
+            scanPaintStore();
             ['Camera', 'Product', 'Done'].forEach(n => document.getElementById('scanState' + n).classList.toggle('hidden', n !== name));
             document.getElementById('scanSubtitle').textContent = { Camera: scanCartMode ? 'Bipe os itens, confira a lista e confirme a baixa.' : 'Aponte a câmera para o código QR do produto.', Product: 'Confira o produto e confirme a quantidade.', Done: 'Tudo certo!' }[name];
         }
@@ -4763,6 +4925,7 @@
         }
         window.scanCartConfirm = async function () {
             if (!scanCart.length) return;
+            if (!scanStore) { scanNeedStore(); return; }
             const btn = document.getElementById('scanCartConfirm');
             const problems = [];
             scanCart.forEach(r => { const it = inventory.find(i => i.id === r.id); if (!it || r.qty > (it.quantity || 0)) problems.push((it ? it.name : 'Produto removido') + (it ? ' (restam ' + (it.quantity || 0) + ')' : '')); });
@@ -4774,7 +4937,7 @@
                     const it = inventory.find(i => i.id === r.id);
                     const newQty = it.quantity - r.qty;
                     await adjustStock(it, -r.qty);
-                    await saveSaleToCloud({ id: Date.now() + done.length, productId: it.id, name: it.name || '', sku: it.sku || '', category: it.category || '', quantity: r.qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code (carrinho)', lote: lote });
+                    await saveSaleToCloud({ id: Date.now() + done.length, store: scanStore, productId: it.id, name: it.name || '', sku: it.sku || '', category: it.category || '', quantity: r.qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code (carrinho)', lote: lote });
                     done.push({ name: it.name || 'Produto', qty: r.qty, left: newQty });
                     if (newQty <= thrOf(it)) low.push((it.name || 'Produto') + (newQty === 0 ? ' (esgotou)' : ' (restam ' + newQty + ')'));
                 }
@@ -4882,6 +5045,7 @@
         window.scanConfirm = async function () {
             const item = inventory.find(i => i.id === scanProductId);
             if (!item) return;
+            if (!scanStore) { scanNeedStore(); return; }
             const qty = parseInt(document.getElementById('scanQtyInput').value, 10) || 1;
             if (qty < 1 || qty > item.quantity) { scanRefreshProduct(); return; }
 
@@ -4890,7 +5054,7 @@
             try {
                 const newQty = item.quantity - qty;
                 await adjustStock(item, -qty);
-                await saveSaleToCloud({ id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '', category: item.category || '', quantity: qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code' });
+                await saveSaleToCloud({ id: Date.now(), store: scanStore, productId: item.id, name: item.name || '', sku: item.sku || '', category: item.category || '', quantity: qty, date: new Date().toISOString(), collaborator: currentCollaborator, via: 'QR Code' });
 
                 scanFeedback(true);
                 document.getElementById('scanDoneMsg').innerHTML = `<b>${qty}x ${qrEsc(item.name || 'Produto')}</b><br>Estoque agora: <b>${newQty}</b>`;
