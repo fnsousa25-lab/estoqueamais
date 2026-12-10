@@ -1911,6 +1911,9 @@
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span id="qrLabelsPrintText">Imprimir códigos QR</span>
                 </button>
+                <button id="qrCutPdfBtn" type="button" onclick="downloadQrCutPdf()" title="PDF com linha de corte CutContour para a Roland (VersaWorks)" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-300 font-semibold rounded-lg text-sm disabled:opacity-50">
+                    <i data-lucide="scissors" class="w-4 h-4"></i> PDF com linha de corte
+                </button>
             </div>
         </div>
     </div>
@@ -5183,6 +5186,7 @@
             const per = QR_PER_PAGE[document.getElementById('qrLabelsSize').value] || 12, pages = Math.max(1, Math.ceil(t / per));
             document.getElementById('qrLabelsPrintText').textContent = n === 0 ? 'Selecione um produto' : t > 1000 ? 'Máximo de 1000 etiquetas por vez (' + t + ')' : `Imprimir ${t} etiqueta${t > 1 ? 's' : ''} (${n} produto${n > 1 ? 's' : ''} · cerca de ${pages} folha${pages > 1 ? 's' : ''})`;
             btn.disabled = n === 0 || t > 1000;
+            const cb = document.getElementById('qrCutPdfBtn'); if (cb) cb.disabled = btn.disabled;
         }
         window.qrUpdatePrintBtn = qrUpdatePrintBtn; window.qrQtyOf = qrQtyOf;
         window.qrSetQty = function (id, v) {
@@ -5253,6 +5257,124 @@
             const ids = [];
             qrLabelItems().filter(i => qrSelected.has(i.id)).forEach(i => { for (let k = 0; k < qrQtyOf(i.id); k++) ids.push(i.id); });
             printQrLabels(ids, document.getElementById('qrLabelsSize').value);
+        };
+
+        // ===== PDF PARA PLOTTER (Roland VersaWorks): etiquetas com linha de corte CutContour =====
+        // Gera o PDF direto (vetor). A linha de corte usa a cor especial "CutContour" (100% magenta),
+        // que o VersaWorks reconhece como corte e não imprime.
+        const PDF_MM = 72 / 25.4;
+        const CP1252 = { 8364: 128, 8218: 130, 402: 131, 8222: 132, 8230: 133, 8224: 134, 8225: 135, 710: 136, 8240: 137, 352: 138, 8249: 139, 338: 140, 381: 142, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151, 732: 152, 8482: 153, 353: 154, 8250: 155, 339: 156, 382: 158, 376: 159 };
+        function pdfStr(s) {
+            let out = '(';
+            for (const ch of String(s)) {
+                let c = ch.codePointAt(0);
+                if (c > 255 || (c >= 128 && c < 160)) c = CP1252[c] || 63;
+                if (c === 40 || c === 41 || c === 92) out += '\\' + ch;
+                else if (c < 32 || c > 126) out += '\\' + c.toString(8).padStart(3, '0');
+                else out += ch;
+            }
+            return out + ')';
+        }
+        const pdfCtx = document.createElement('canvas').getContext('2d');
+        function pdfTextW(s, pt, bold) { pdfCtx.font = (bold ? 'bold ' : '') + pt + 'px Arial, Helvetica, sans-serif'; return pdfCtx.measureText(s).width; }
+        function pdfWrap(s, pt, maxW, maxLines) {
+            const words = String(s || '').split(/\s+/).filter(Boolean), lines = [];
+            let cur = '';
+            for (let i = 0; i < words.length; i++) {
+                const tryL = cur ? cur + ' ' + words[i] : words[i];
+                if (pdfTextW(tryL, pt, true) <= maxW || !cur) { cur = tryL; continue; }
+                lines.push(cur); cur = words[i];
+                if (lines.length === maxLines) { cur = ''; lines[maxLines - 1] += ' ' + words.slice(i).join(' '); break; }
+            }
+            if (cur) lines.push(cur);
+            const res = lines.slice(0, maxLines).map(l => { if (pdfTextW(l, pt, true) <= maxW) return l; while (l.length > 1 && pdfTextW(l + '…', pt, true) > maxW) l = l.slice(0, -1); return l.trimEnd() + '…'; });
+            if (lines.length > maxLines) { let l = res[maxLines - 1]; if (!l.endsWith('…')) { while (l.length > 1 && pdfTextW(l + '…', pt, true) > maxW) l = l.slice(0, -1); res[maxLines - 1] = l.trimEnd() + '…'; } }
+            return res;
+        }
+        function buildQrCutPdf(ids, size) {
+            const cfg = { small: { cols: 4, qr: 26, name: 8, sku: 7 }, medium: { cols: 3, qr: 34, name: 10, sku: 8 }, large: { cols: 2, qr: 56, name: 13, sku: 10 } }[size] || { cols: 3, qr: 34, name: 10, sku: 8 };
+            const PW = 210, PH = 297, M = 10, GAP = 4, PAD = 3;
+            const lw = (PW - 2 * M - GAP * (cfg.cols - 1)) / cfg.cols;
+            const lineMM = (pt) => pt * 1.15 / PDF_MM;
+            const lh = PAD + 3 + 1.5 + cfg.qr + 2 + 2 * lineMM(cfg.name) + 1 + lineMM(cfg.sku) + 1.5 + lineMM(6) + PAD;
+            const rows = Math.max(1, Math.floor((PH - 2 * M + GAP) / (lh + GAP))), perPage = rows * cfg.cols;
+            const X = (mm) => (mm * PDF_MM).toFixed(2), Y = (mm) => ((PH - mm) * PDF_MM).toFixed(2);
+            const text = (s, pt, bold, cx, topMM, rgb) => {
+                const w = pdfTextW(s, pt, bold) / PDF_MM;
+                return 'BT ' + rgb + ' rg /' + (bold ? 'F2' : 'F1') + ' ' + pt + ' Tf ' + X(cx - w / 2) + ' ' + Y(topMM + pt * 0.85 / PDF_MM) + ' Td ' + pdfStr(s) + ' Tj ET\n';
+            };
+            const qrCache = {};
+            const qrOps = (data, x0, y0, sz) => {
+                let m = qrCache[data];
+                if (!m) { const q = qrcode(0, 'M'); q.addData(data); q.make(); const n = q.getModuleCount(); m = { n, dark: [] }; for (let r = 0; r < n; r++) { const row = []; for (let c = 0; c < n; c++) row.push(q.isDark(r, c)); m.dark.push(row); } qrCache[data] = m; }
+                const cell = sz / (m.n + 4); let s = '0 0 0 rg\n';
+                for (let r = 0; r < m.n; r++) { let c = 0; while (c < m.n) { if (!m.dark[r][c]) { c++; continue; } let e = c; while (e < m.n && m.dark[r][e]) e++; s += X(x0 + (c + 2) * cell) + ' ' + Y(y0 + (r + 3) * cell) + ' ' + ((e - c) * cell * PDF_MM).toFixed(2) + ' ' + (cell * PDF_MM).toFixed(2) + ' re\n'; c = e; } }
+                return s + 'f\n';
+            };
+            const cutPath = (x, y, w, hh, r) => {
+                const k = 0.5523 * r, L = x, R = x + w, T = y, B = y + hh;
+                return X(L + r) + ' ' + Y(T) + ' m ' + X(R - r) + ' ' + Y(T) + ' l ' + X(R - r + k) + ' ' + Y(T) + ' ' + X(R) + ' ' + Y(T + r - k) + ' ' + X(R) + ' ' + Y(T + r) + ' c '
+                    + X(R) + ' ' + Y(B - r) + ' l ' + X(R) + ' ' + Y(B - r + k) + ' ' + X(R - r + k) + ' ' + Y(B) + ' ' + X(R - r) + ' ' + Y(B) + ' c '
+                    + X(L + r) + ' ' + Y(B) + ' l ' + X(L + r - k) + ' ' + Y(B) + ' ' + X(L) + ' ' + Y(B - r + k) + ' ' + X(L) + ' ' + Y(B - r) + ' c '
+                    + X(L) + ' ' + Y(T + r) + ' l ' + X(L) + ' ' + Y(T + r - k) + ' ' + X(L + r - k) + ' ' + Y(T) + ' ' + X(L + r) + ' ' + Y(T) + ' c h S\n';
+            };
+            const items = ids.map(id => inventory.find(i => i.id === id)).filter(Boolean);
+            const pages = [];
+            for (let p = 0; p * perPage < items.length; p++) {
+                let art = '', cut = '';
+                items.slice(p * perPage, (p + 1) * perPage).forEach((it, k) => {
+                    const col = k % cfg.cols, row = Math.floor(k / cfg.cols);
+                    const x = M + col * (lw + GAP), y = M + row * (lh + GAP), cx = x + lw / 2;
+                    let t = y + PAD;
+                    art += text('A+ VISUAL', 6.5, true, cx, t, '0.39 0.45 0.55'); t += 3 + 1.5;
+                    art += qrOps(QR_PREFIX + it.id, cx - cfg.qr / 2, t, cfg.qr); t += cfg.qr + 2;
+                    pdfWrap(it.name || 'Sem nome', cfg.name, (lw - 2 * PAD) * PDF_MM, 2).forEach(l => { art += text(l, cfg.name, true, cx, t, '0 0 0'); t += lineMM(cfg.name); });
+                    t = y + PAD + 3 + 1.5 + cfg.qr + 2 + 2 * lineMM(cfg.name) + 1;
+                    if (it.sku) art += text(it.sku, cfg.sku, false, cx, t, '0.28 0.33 0.41');
+                    t += lineMM(cfg.sku) + 1.5;
+                    art += text('Escaneie para dar baixa', 6, false, cx, t, '0.58 0.64 0.72');
+                    cut += cutPath(x, y, lw, lh, 2.5);
+                });
+                pages.push('q\n' + art + 'Q\nq\n/CS0 CS 1 SCN 0.5 w\n' + cut + 'Q\n');
+            }
+            // monta o arquivo PDF
+            const objs = [];
+            const add = (s) => { objs.push(s); return objs.length; };
+            const catalog = add(''), pagesObj = add('');
+            const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+            const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+            const cs = add('[/Separation /CutContour /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 1 0 0] /N 1 >>]');
+            const kids = [];
+            pages.forEach(content => {
+                const c = add('<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream');
+                kids.push(add('<< /Type /Page /Parent ' + pagesObj + ' 0 R /MediaBox [0 0 ' + (PW * PDF_MM).toFixed(2) + ' ' + (PH * PDF_MM).toFixed(2) + '] /Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >> /ColorSpace << /CS0 ' + cs + ' 0 R >> >> /Contents ' + c + ' 0 R >>'));
+            });
+            objs[catalog - 1] = '<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>';
+            objs[pagesObj - 1] = '<< /Type /Pages /Kids [' + kids.map(k => k + ' 0 R').join(' ') + '] /Count ' + kids.length + ' >>';
+            let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+            const offs = [];
+            objs.forEach((o, i) => { offs.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+            const xref = pdf.length;
+            pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+            pdf += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root ' + catalog + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+            const bytes = new Uint8Array(pdf.length);
+            for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+            return { bytes, pages: pages.length, labels: items.length };
+        }
+        window.buildQrCutPdf = buildQrCutPdf;
+        window.downloadQrCutPdf = function () {
+            if (!isAdmin || qrSelected.size === 0 || qrTotal() > 1000) return;
+            const ids = [];
+            qrLabelItems().filter(i => qrSelected.has(i.id)).forEach(i => { for (let k = 0; k < qrQtyOf(i.id); k++) ids.push(i.id); });
+            const size = document.getElementById('qrLabelsSize').value;
+            try {
+                const r = buildQrCutPdf(ids, size);
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' }));
+                a.download = 'etiquetas_qr_corte_' + ({ small: 'pequena', medium: 'media', large: 'grande' }[size] || size) + '.pdf';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            } catch (err) { showCustomAlert('Não foi possível gerar o PDF:<br>' + qrEsc(err.message), 'PDF', 'error'); }
         };
         window.printSingleQr = function (id) { if (!isAdmin) return; printQrLabels([id], 'medium'); };
 
