@@ -283,8 +283,8 @@
         #liteHome { display: none; }
         body.lite #liteHome { display: block; }
         /* Dashboard: sem painel lateral (saúde, críticos, atividade); conteúdo em largura total */
-        body[data-view="history"] aside.lite-hide { display: none !important; }
-        @media (min-width: 1280px) { body[data-view="history"] main.xl\:col-span-9 { grid-column: span 12 / span 12 !important; } }
+        body[data-view="history"] aside.lite-hide, body[data-view="settings"] aside.lite-hide, body[data-view="trash"] aside.lite-hide { display: none !important; }
+        @media (min-width: 1280px) { body[data-view="history"] main.xl\:col-span-9, body[data-view="settings"] main.xl\:col-span-9, body[data-view="trash"] main.xl\:col-span-9 { grid-column: span 12 / span 12 !important; } }
         body.lite[data-view="inventory"] #pageHeadRow { display: none; }
         body.lite:not(.lite-open) #invCard { display: none; }
         body.lite[data-view="inventory"]:not(.lite-open) #scanFab { display: none; }
@@ -517,10 +517,6 @@
 
                     <!-- Bloco Admin Horizontal -->
                     <div id="adminMenuBlock" class="nav-admin shrink-0 flex items-center gap-0.5 h-full pl-1 ml-1 border-l border-slate-200 bg-white">
-                        <a href="#" onclick="event.preventDefault(); switchView('categories')" id="nav-categories" class="h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" title="Categorias">
-                            <i data-lucide="tags" class="w-3.5 h-3.5"></i>
-                            <span class="hidden 2xl:inline">Categorias</span>
-                        </a>
                         <a href="#" onclick="event.preventDefault(); switchView('settings')" id="nav-settings" class="h-full inline-flex items-center gap-1.5 px-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" title="Configurações">
                             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                             <span class="hidden 2xl:inline">Configurações</span>
@@ -609,9 +605,6 @@
 
                 <div id="m-adminMenuBlock" class="pt-4 mt-4 border-t border-slate-100 space-y-1">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3.5 pb-1">Administração</p>
-                    <a href="#" onclick="event.preventDefault(); switchView('categories')" id="m-nav-categories" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
-                        <i data-lucide="tags" class="w-4 h-4"></i> Categorias
-                    </a>
                     <a href="#" onclick="event.preventDefault(); switchView('settings')" id="m-nav-settings" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
                         <i data-lucide="settings" class="w-4 h-4"></i> Configurações
                     </a>
@@ -1120,7 +1113,7 @@
                                         <input type="text" id="osSearchInput" oninput="window.osSetSearch(this.value)" placeholder="Nº do pedido ou produto..." class="pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs w-full focus:outline-none focus:border-[#4F46E5]">
                                     </div>
                                     <div id="osModes" class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"></div>
-                                    <button type="button" onclick="window.openOsModal()" class="inline-flex items-center gap-1.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white px-3.5 py-2 rounded-lg font-semibold text-xs"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo pedido</button>
+                                    <button type="button" id="osNewBtn" onclick="window.openOsModal()" class="inline-flex items-center gap-1.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white px-3.5 py-2 rounded-lg font-semibold text-xs"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo pedido</button>
                                 </div>
                             </div>
                             <p id="osLegend" class="px-4 pt-3 text-[11px] text-slate-500 font-medium"></p>
@@ -1170,42 +1163,7 @@
                     <!-- ===================================================
                          VIEW: CATEGORIAS (ADMIN)
                          =================================================== -->
-                    <div id="view-categories" class="hidden space-y-5">
-                        <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <i data-lucide="tags" class="text-emerald-600 w-4 h-4"></i>
-                                Gerir Categorias do Sistema
-                            </h3>
-                            <form id="categoryForm" onsubmit="window.saveNewCategory(event)" class="flex flex-col sm:flex-row gap-3 items-end">
-                                <div class="flex-1 w-full">
-                                    <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nome da Nova Categoria *</label>
-                                    <input type="text" required id="newCategoryName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none text-slate-800 bg-white font-medium text-sm" placeholder="Ex: Bobinas de Vinil">
-                                </div>
-                                <button type="submit" id="categorySubmitBtn" class="w-full sm:w-auto px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
-                                    Adicionar
-                                </button>
-                            </form>
-                        </div>
-
-                        <div class="fill-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
-                            <div class="px-4 py-3.5 border-b border-slate-200/80 bg-slate-50/70">
-                                <h3 class="text-sm font-bold text-slate-900">Categorias Registradas</h3>
-                            </div>
-                            <div class="fill-scroll overflow-x-auto">
-                                <table class="resp-table w-full text-left border-collapse min-w-[450px]">
-                                    <thead>
-                                        <tr class="text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200 bg-slate-50/40">
-                                            <th class="px-4 py-3 font-semibold">Nome da Categoria</th>
-                                            <th class="px-4 py-3 font-semibold text-right w-20">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="categoriesTableBody" class="divide-y divide-slate-100 text-sm">
-                                        <tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">Carregando categorias da nuvem...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="view-categories" class="hidden"></div>
 
                     <!-- ===================================================
                          VIEW: CONFIGURAÇÕES (ADMIN)
@@ -1221,6 +1179,41 @@
                                 <button type="button" onclick="switchView('trash')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 whitespace-nowrap"><i data-lucide="trash-2" class="w-4 h-4"></i> Abrir Lixeira</button>
                             </div>
                         </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i data-lucide="tags" class="text-emerald-600 w-4 h-4"></i>
+                                Categorias
+                            </h3>
+                            <form id="categoryForm" onsubmit="window.saveNewCategory(event)" class="flex flex-col sm:flex-row gap-3 items-end">
+                                <div class="flex-1 w-full">
+                                    <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nome da Nova Categoria *</label>
+                                    <input type="text" required id="newCategoryName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none text-slate-800 bg-white font-medium text-sm" placeholder="Ex: Bobinas de Vinil">
+                                </div>
+                                <button type="submit" id="categorySubmitBtn" class="w-full sm:w-auto px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
+                                    Adicionar
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-4 py-3.5 border-b border-slate-200/80 bg-slate-50/70">
+                                <h3 class="text-sm font-bold text-slate-900">Categorias Registradas</h3>
+                            </div>
+                            <div class="overflow-x-auto overflow-y-auto" style="max-height:24rem">
+                                <table class="resp-table w-full text-left border-collapse min-w-[450px]">
+                                    <thead>
+                                        <tr class="text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200 bg-slate-50/40">
+                                            <th class="px-4 py-3 font-semibold">Nome da Categoria</th>
+                                            <th class="px-4 py-3 font-semibold text-right w-20">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoriesTableBody" class="divide-y divide-slate-100 text-sm">
+                                        <tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">Carregando categorias da nuvem...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
                         <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
                                 <i data-lucide="sliders" class="w-4 h-4 text-[#4F46E5]"></i>
@@ -1261,8 +1254,9 @@
                                     <div class="sm:col-span-3">
                                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Perfil</label>
                                         <select id="newUserRole" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-sm font-medium text-slate-900 bg-white">
-                                            <option value="colab">Colaborador</option>
+                                            <option value="colab">Produção</option>
                                             <option value="impressor">Arte-final</option>
+                                            <option value="impressao">Impressor</option>
                                             <option value="admin">Administrador</option>
                                         </select>
                                     </div>
@@ -1848,7 +1842,7 @@
 
         let currentUser = null;
         let currentCollaborator = 'Anônimo';
-        let isAdmin = false; let isPrinter = false;
+        let isAdmin = false; let isPrinter = false; let isImpressor = false;   // isPrinter = Arte-final; isImpressor = Impressor
 
         let inventory = [];
         let salesHistory = [];
@@ -1886,8 +1880,12 @@
             const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt || AMV_SALT), iterations: AMV_ITER, hash: 'SHA-256' }, key, 256);
             return hex(bits);
         }
-        const roleOf = (u) => (u && u.role === 'admin') ? 'admin' : (u && u.role === 'impressor') ? 'impressor' : 'colab';
-        const roleLabel = (r) => r === 'admin' ? 'Administrador' : r === 'impressor' ? 'Arte-final' : 'Colaborador';
+        // Perfis (o código interno "impressor" é o da Arte-final, nome antigo mantido para não mexer nos dados):
+        //   colab = Produção · impressor = Arte-final (layouts e impressão) · impressao = Impressor (só impressão) · admin = Administrador
+        const ROLES = ['colab', 'impressor', 'impressao', 'admin'];
+        const roleOf = (u) => (u && ROLES.includes(u.role)) ? u.role : 'colab';
+        const roleLabel = (r) => r === 'admin' ? 'Administrador' : r === 'impressor' ? 'Arte-final' : r === 'impressao' ? 'Impressor' : 'Produção';
+        const roleOptions = (sel) => [['colab', 'Produção'], ['impressor', 'Arte-final'], ['impressao', 'Impressor'], ['admin', 'Administrador']].map(o => '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + o[1] + '</option>').join('');
         const nameKey = (n) => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
         // ===== LOGIN SEGURO (Firebase Authentication) =====
         // Cada pessoa tem uma conta própria no Firebase. As regras do banco só liberam os dados para quem
@@ -1942,7 +1940,7 @@
         // ===== SESSÃO =====
         let uiShown = false, listenersOn = false, leaving = false, shownRole = null;
         function showApp(name, role) {
-            isAdmin = (role === 'admin'); isPrinter = (role === 'impressor'); isSettingsUnlocked = isAdmin;
+            isAdmin = (role === 'admin'); isPrinter = (role === 'impressor'); isImpressor = (role === 'impressao'); isSettingsUnlocked = isAdmin;
             if (!uiShown) { uiShown = true; shownRole = role; completeLogin(name, roleLabel(role)); return; }
             if (role !== shownRole) {
                 // a tela abriu com o perfil guardado no aparelho e a nuvem trouxe outro: ajusta
@@ -2014,13 +2012,11 @@
                     <div class="w-8 h-8 rounded-full bg-violet-50 text-violet-700 border border-violet-100 flex items-center justify-center text-xs font-bold shrink-0">${esc(String(u.name || '?').charAt(0).toUpperCase())}</div>
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-bold text-slate-900 truncate">${esc(u.name)}${amvCurrent && u.uid === amvCurrent.uid ? ' <span class="text-[10px] font-semibold text-slate-400">(você)</span>' : ''}</div>
-                        <div class="text-[11px] font-semibold ${roleOf(u) === 'admin' ? 'text-indigo-600' : roleOf(u) === 'impressor' ? 'text-sky-600' : 'text-slate-500'}">${roleLabel(roleOf(u))}</div>
+                        <div class="text-[11px] font-semibold ${roleOf(u) === 'admin' ? 'text-indigo-600' : roleOf(u) === 'impressor' ? 'text-sky-600' : roleOf(u) === 'impressao' ? 'text-emerald-700' : 'text-slate-500'}">${roleLabel(roleOf(u))}</div>
                     </div>
                     <button onclick="window.openUserPwdModal('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Trocar senha</button>
                     <select onchange="window.setUserRole('${esc(u.uid)}', this.value)" class="px-2 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg" title="Perfil do usuário">
-                        <option value="colab" ${roleOf(u) === 'colab' ? 'selected' : ''}>Colaborador</option>
-                        <option value="impressor" ${roleOf(u) === 'impressor' ? 'selected' : ''}>Arte-final</option>
-                        <option value="admin" ${roleOf(u) === 'admin' ? 'selected' : ''}>Administrador</option>
+                        ${roleOptions(roleOf(u))}
                     </select>
                     <button onclick="window.deleteUser('${esc(u.uid)}')" class="p-1.5 text-rose-500 hover:text-white hover:bg-rose-600 rounded-lg bg-rose-50/50 border border-rose-200" title="Excluir usuário"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>`).join('');
@@ -2048,7 +2044,7 @@
             const name = document.getElementById('newUserName').value.trim();
             const pwd = document.getElementById('newUserPwd').value;
             const rv = document.getElementById('newUserRole').value;
-            const role = rv === 'admin' ? 'admin' : rv === 'impressor' ? 'impressor' : 'colab';
+            const role = ROLES.includes(rv) ? rv : 'colab';
             if (!name || pwd.length < 4) { showCustomAlert('Informe o nome e uma senha com pelo menos 4 caracteres.', 'Atenção', 'warning'); return; }
             const btn = document.getElementById('createUserBtn'); btn.disabled = true;
             try {
@@ -2099,7 +2095,7 @@
         window.setUserRole = async function(uid, next) {
             if (!requireAdmin()) return;
             const u = usersList.find(x => x.uid === uid); if (!u) return;
-            if (!['colab', 'impressor', 'admin'].includes(next)) return;
+            if (!ROLES.includes(next)) return;
             if (isMe(uid) && next !== 'admin') { showCustomAlert('Você não pode tirar o próprio acesso de administrador.', 'Atenção', 'warning'); renderUsers(); return; }
             try { await updateDoc(memberDoc(uid), { role: next }); } catch (e) { showCustomAlert('Erro:<br>' + esc(authMsg(e)), 'Erro', 'error'); renderUsers(); }
         };
@@ -2515,7 +2511,7 @@
             unsubCategories = onSnapshot(categoriesRef, (snapshot) => {
                 systemCategories = snapshot.docs.map(doc => doc.data());
                 systemCategories.sort((a, b) => a.name.localeCompare(b.name));
-                if (currentView === 'categories') window.renderCategoriesView();
+                if (currentView === 'settings') window.renderCategoriesView();
                 window.updateCategoryDropdowns(); 
             }, (error) => console.error("Erro ao ler categorias:", error));
 
@@ -2770,7 +2766,8 @@
         window.openPedidosTabBasedOnCurrent = function() { window.switchView('pedidos'); };
 
         window.switchView = function(view) {
-            if (view === 'os' && !(isAdmin || isPrinter)) return;
+            if (view === 'categories') view = 'settings';   // Categorias agora fica dentro de Configurações
+            if (view === 'os' && !(isAdmin || isPrinter || isImpressor)) return;
             if (window.innerWidth < 768) {
                 document.getElementById('sidebar').classList.add('translate-x-full');
                 document.getElementById('sidebarOverlay').classList.add('hidden');
@@ -2819,6 +2816,8 @@
                 }
             });
 
+            try { window.osApplyRole && window.osApplyRole(); } catch (e) {}   // a troca de classes acima mostraria "Pedidos" para todos
+
             adminNavs.forEach(n => {
                 const nav = document.getElementById('nav-' + n);
                 const mNav = document.getElementById('m-nav-' + n);
@@ -2863,15 +2862,11 @@
                 pageSubtitle.textContent = "Acompanhe e solicite produtos para produção e expedição.";
                 headerActions.classList.add('hidden');
                 window.renderPedidosView(); 
-            } else if (view === 'categories') {
-                pageTitle.textContent = "Categorias";
-                pageSubtitle.textContent = "Organize sua vitrine de produtos.";
-                headerActions.classList.add('hidden');
-                window.renderCategoriesView();
             } else if (view === 'settings') {
                 pageTitle.textContent = "Configurações do Sistema";
-                pageSubtitle.textContent = "Personalize as regras da sua aplicação.";
+                pageSubtitle.textContent = "Usuários, categorias, regras e manutenção do sistema.";
                 headerActions.classList.add('hidden');
+                window.renderCategoriesView();
             } else if (view === 'trash') {
                 pageTitle.textContent = "Lixeira";
                 pageSubtitle.textContent = "Recupere ou elimine produtos arquivados.";
@@ -3304,11 +3299,13 @@
         const osHasLayout = (o) => (o.items || []).some(i => i.needsLayout);
 
         window.osApplyRole = function() {
-            const ok = isAdmin || isPrinter;
+            const ok = isAdmin || isPrinter || isImpressor;
             ['nav-os', 'm-nav-os'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.classList.toggle('hidden', !ok); el.classList.toggle(id === 'nav-os' ? 'inline-flex' : 'flex', ok); });
+            const nb = document.getElementById('osNewBtn'); if (nb) { nb.classList.toggle('hidden', !(isAdmin || isPrinter)); nb.classList.toggle('inline-flex', isAdmin || isPrinter); }
         };
         window.renderOsBadge = function() {
-            const n = (isAdmin || isPrinter) ? osList.filter(o => o.status !== 'concluida').reduce((a, o) => a + osPending(o), 0) : 0;
+            const n = (isAdmin || isPrinter) ? osList.filter(o => o.status !== 'concluida').reduce((a, o) => a + osPending(o), 0)
+                : isImpressor ? osList.filter(o => o.status !== 'concluida' && osPending(o) === 0 && !o.printedAt).length : 0;
             ['badgeOs', 'm-badgeOs'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.textContent = n; el.classList.toggle('hidden', n === 0); });
         };
         window.osSetFilter = function(f) { osFilter = f; window.renderOsView(); };
@@ -3332,12 +3329,14 @@
             document.getElementById('osStatDone').textContent = doneToday;
             const on = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#4F46E5] shadow-sm border border-slate-200', off = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 border border-transparent';
             document.getElementById('osModes').innerHTML = [['lista', 'Lista'], ['cards', 'Cartões'], ['quadro', 'Quadro']].map(m => '<button type="button" onclick="window.osSetMode(\'' + m[0] + '\')" class="' + (osMode === m[0] ? on : off) + '">' + m[1] + '</button>').join('');
-            const designer = isPrinter && !isAdmin;
+            const designer = (isPrinter || isImpressor) && !isAdmin;   // Arte-final e Impressor: só o que é deles
+            const canPrint = isAdmin || isPrinter || isImpressor;
             let filters = [['abertas', 'Em aberto', open.length], ['layout', 'Aguardando layout', open.filter(o => osPending(o) > 0).length], ['concluidas', 'Enviadas', osList.filter(o => o.status === 'concluida').length], ['todas', 'Todas', osList.length]];
-            if (designer) { filters = [filters[1]]; osFilter = 'layout'; }
+            if (isImpressor && !isAdmin) { filters = [['imprimir', 'Prontos para imprimir', open.filter(o => osPending(o) === 0 && !o.printedAt).length], filters[1]]; if (!['imprimir', 'layout'].includes(osFilter)) osFilter = 'imprimir'; }
+            else if (designer) { filters = [filters[1]]; osFilter = 'layout'; }
             const fb = document.getElementById('osFilters');
             fb.innerHTML = osMode === 'quadro' ? '<span class="text-xs font-semibold text-slate-500">Quadro por andamento</span>' : filters.map(f => '<button type="button" onclick="window.osSetFilter(\'' + f[0] + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (osFilter === f[0] ? 'bg-white text-[#4F46E5] border-slate-200 shadow-sm' : 'text-slate-500 border-transparent hover:text-slate-700') + '">' + f[1] + ' <span class="tabular-nums opacity-70">' + f[2] + '</span></button>').join('');
-            document.getElementById('osLegend').textContent = osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
+            document.getElementById('osLegend').textContent = (isImpressor && !isAdmin) ? 'Os pedidos em "Prontos para enviar" já têm layout feito. Depois de imprimir, clique em "Impresso".' : osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
             const can = isAdmin || isPrinter;
             const match = (o) => !osSearch || (String(o.orderNo || '') + ' ' + (o.items || []).map(i => i.name + ' ' + (i.notes || '')).join(' ')).toLowerCase().includes(osSearch);
             const btn = (txt, fn, cls) => '<button type="button" onclick="' + fn + '" class="px-2.5 py-1 rounded-lg font-semibold text-xs border whitespace-nowrap ' + cls + '">' + txt + '</button>';
@@ -3360,7 +3359,7 @@
             const oActs = (o, cp) => {
                 let a = '';
                 if (can && o.status !== 'concluida') a += btn('Editar', "window.openOsModal('" + o.id + "')", 'text-slate-600 bg-white border-slate-300 hover:bg-slate-50') + ' ';
-                if (can && o.status !== 'concluida' && osPending(o) === 0 && !o.printedAt) a += btn('🖨 Impresso', "window.osMarkPrinted('" + o.id + "')", 'text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white border-emerald-200') + ' ';
+                if (canPrint && o.status !== 'concluida' && osPending(o) === 0 && !o.printedAt) a += btn('🖨 Impresso', "window.osMarkPrinted('" + o.id + "')", 'text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white border-emerald-200') + ' ';
                 if (isAdmin && o.status !== 'concluida' && o.printedAt) a += btn('Desfazer impresso', "window.osUnmarkPrinted('" + o.id + "')", 'text-slate-500 bg-white border-slate-300 hover:bg-slate-50') + ' ';
                 if (can && o.status !== 'concluida' && osPending(o) === 0) a += btn(cp ? 'Enviada' : 'Marcar como enviada', "window.osSetStatus('" + o.id + "','concluida')", 'text-white bg-[#4F46E5] hover:bg-[#4338CA] border-[#4F46E5]') + ' ';
                 if (isAdmin && o.status === 'concluida') a += btn('Reabrir', "window.osSetStatus('" + o.id + "','aberta')", 'text-slate-600 bg-white border-slate-300 hover:bg-slate-50') + ' ';
@@ -3390,7 +3389,7 @@
                 return;
             }
 
-            let list = osList.filter(o => osFilter === 'abertas' ? o.status !== 'concluida' : osFilter === 'layout' ? (o.status !== 'concluida' && osPending(o) > 0) : osFilter === 'concluidas' ? o.status === 'concluida' : true).filter(match);
+            let list = osList.filter(o => osFilter === 'abertas' ? o.status !== 'concluida' : osFilter === 'layout' ? (o.status !== 'concluida' && osPending(o) > 0) : osFilter === 'imprimir' ? (o.status !== 'concluida' && osPending(o) === 0 && !o.printedAt) : osFilter === 'concluidas' ? o.status === 'concluida' : true).filter(match);
             if (!list.length) { box.innerHTML = empty(osList.length ? 'Nenhum pedido neste filtro.' : 'Nenhum pedido cadastrado ainda. Clique em "Novo pedido" para começar.'); return; }
             const desc = osFilter === 'concluidas';
             list.sort((a, b) => { const c = String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')); return (desc ? -c : c) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
@@ -3457,7 +3456,7 @@
         // "Impresso": registra cada item do pedido em Solicitações já como IMPRESSO (conta no Dashboard).
         // Não mexe no estoque: o material impresso sai junto com o pedido.
         window.osMarkPrinted = async function(id) {
-            if (!(isAdmin || isPrinter)) return;
+            if (!(isAdmin || isPrinter || isImpressor)) return;
             const src = osList.find(x => String(x.id) === String(id)); if (!src || src.printedAt) return;
             const o = JSON.parse(JSON.stringify(src));
             const now = Date.now(), iso = new Date(now).toISOString();
@@ -3999,7 +3998,7 @@
                         : `<div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-300 shrink-0"><i data-lucide="image" class="w-4 h-4"></i></div>`;
 
                     let statusBadge = '', actionBtns = '';
-                    const canRun = isAdmin || isPrinter;
+                    const canRun = isAdmin || isPrinter || isImpressor;
                     const bStart = `<button onclick="updatePedidoStatus(${pedido.id}, 'producao')" class="px-2.5 py-1 text-sky-700 bg-sky-50 hover:bg-sky-600 hover:text-white rounded-lg font-semibold text-xs border border-sky-200">Iniciar produção</button>`;
                     const bDone = `<button onclick="updatePedidoStatus(${pedido.id}, 'impresso')" class="px-2.5 py-1 text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-lg font-semibold text-xs border border-emerald-200">Impresso</button>`;
                     const bRefuse = `<button onclick="updatePedidoStatus(${pedido.id}, 'recusado')" class="px-2.5 py-1 text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg font-semibold text-xs border border-rose-200">Recusar</button>`;
@@ -4090,7 +4089,7 @@
         }
 
         window.updatePedidoStatus = async function(id, newStatus) {
-            if (!(isAdmin || isPrinter)) { showCustomAlert("Apenas a administração e a equipe de arte-final podem mudar o andamento dos pedidos.", "Acesso Negado", "error"); return; }
+            if (!(isAdmin || isPrinter || isImpressor)) { showCustomAlert("Apenas a administração, a arte-final e o impressor podem mudar o andamento das solicitações.", "Acesso Negado", "error"); return; }
             if (newStatus === 'recusado' && !isAdmin) { showCustomAlert("Só a administração pode recusar pedidos.", "Acesso Negado", "error"); return; }
             const pedido = pedidosHistory.find(p => p.id === id);
             if (!pedido) return;

@@ -15,7 +15,7 @@ service cloud.firestore {
           && get(memberPath(request.auth.uid)).data.active == true;
       }
       function isAdmin() { return isMember() && get(memberPath(request.auth.uid)).data.role == 'admin'; }
-      function validRole(r) { return r in ['admin', 'colab', 'impressor']; }
+      function validRole(r) { return r in ['admin', 'colab', 'impressor', 'impressao']; }   // colab=Produção, impressor=Arte-final, impressao=Impressor
 
       // ===== Dados do sistema =====
       match /inventory/{id} {
