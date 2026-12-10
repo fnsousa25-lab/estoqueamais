@@ -4959,5 +4959,94 @@
         if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     })();
     </script>
+    <script>
+    /* ===== ENFEITES DE NATAL (touca no logo, bolas penduradas e trenó) =====
+       Liga sozinho de 15 a 26 de dezembro, só no computador. Teste fora da data: ?festas=1 (desliga: ?festas=0). */
+    (function () {
+        try {
+            var qs = new URLSearchParams(location.search), force = qs.get('festas');
+            var d = new Date(), inDate = d.getMonth() === 11 && d.getDate() >= 15 && d.getDate() <= 26;
+            if (force === '0' || (!inDate && force !== '1')) return;
+            if (!window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return;
+            var KEY = 'amvFestasOff', year = String(d.getFullYear());
+            var isOff = function () { try { return localStorage.getItem(KEY) === year; } catch (e) { return false; } };
+            var css = ''
+              + '.xm-hat{position:absolute;top:-15px;left:-6px;width:30px;transform:rotate(-18deg);pointer-events:none;z-index:5}'
+              + '.xm-balls{position:fixed;top:64px;left:0;right:0;height:0;pointer-events:none;z-index:35}'
+              + '.xm-bl{position:absolute;top:0;transform-origin:top center;animation:xmSwing 2.8s ease-in-out infinite alternate}'
+              + '.xm-bl::before{content:"";position:absolute;left:50%;top:0;width:1px;height:var(--h);background:#94a3b8}'
+              + '.xm-bl b{position:absolute;top:var(--h);left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55) 0 18%,transparent 20%),var(--c);box-shadow:0 2px 4px rgba(0,0,0,.15)}'
+              + '.xm-bl b::before{content:"";position:absolute;top:-3px;left:6px;width:6px;height:4px;border-radius:1px;background:#cbd5e1}'
+              + '@keyframes xmSwing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}'
+              + '.xm-sky{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}'
+              + '.xm-sl{position:absolute;width:230px;left:-260px;top:75vh;opacity:0}'
+              + '.xm-sl svg{display:block;width:100%;animation:xmBob .5s ease-in-out infinite alternate}'
+              + '.xm-sl.esq svg{transform:scaleX(-1)}'
+              + '.xm-sl.go{animation:xmFlyR 9s ease-in-out forwards}.xm-sl.go.esq{animation-name:xmFlyL}'
+              + '@keyframes xmFlyR{0%{opacity:1;left:-260px;top:78vh;transform:rotate(-10deg)}55%{top:40vh;transform:rotate(-7deg)}100%{opacity:1;left:100%;top:4vh;transform:rotate(-4deg)}}'
+              + '@keyframes xmFlyL{0%{opacity:1;left:100%;top:78vh;transform:rotate(10deg)}55%{top:40vh;transform:rotate(7deg)}100%{opacity:1;left:-260px;top:4vh;transform:rotate(4deg)}}'
+              + '@keyframes xmBob{to{translate:0 -4px}}'
+              + '.xm-leg{animation:xmGal .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}.xm-leg.b{animation-delay:-.35s}'
+              + '@keyframes xmGal{from{rotate:28deg}to{rotate:-28deg}}'
+              + '.xm-btn{position:fixed;left:14px;bottom:14px;z-index:95;font:600 12px Inter,system-ui,sans-serif;background:rgba(15,23,42,.78);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;opacity:.55;transition:opacity .2s}'
+              + '.xm-btn:hover{opacity:1}'
+              + 'body.xm-off .xm-hat,body.xm-off .xm-balls,body.xm-off .xm-sky{display:none}'
+              + '@media (prefers-reduced-motion: reduce){.xm-bl,.xm-sl svg,.xm-leg{animation:none}.xm-sky{display:none}}';
+            var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+            var start = function () {
+                // touca nos logos (login e topo)
+                var hat = '<svg class="xm-hat" viewBox="0 0 48 36" aria-hidden="true"><path d="M8 28 C14 8,30 0,44 10 L37 17 Z" fill="#c81e1e"/><path d="M24 10 C30 6,38 6,44 10 L37 17 Z" fill="#a31515"/><rect x="4" y="24" width="34" height="10" rx="5" fill="#fff" stroke="#e2e8f0"/><circle cx="44" cy="11" r="5.5" fill="#fff" stroke="#e2e8f0"/></svg>';
+                var hosts = [];
+                var lg = document.getElementById('sidebarLogo'); if (lg && lg.parentElement) hosts.push(lg.parentElement);
+                var login = document.querySelector('#loginScreen img[alt="Logo A+ Visual"]'); if (login && login.parentElement) hosts.push(login.parentElement);
+                hosts.forEach(function (h) { if (getComputedStyle(h).position === 'static') h.style.position = 'relative'; h.insertAdjacentHTML('beforeend', hat); });
+
+                // bolas penduradas embaixo do menu
+                var cols = ['#c81e1e', '#16a34a', '#f2b41b', '#2563eb'], balls = '';
+                for (var i = 0; i < 9; i++) balls += '<span class="xm-bl" style="left:' + (5 + i * 11.2) + '%;--h:' + (10 + (i % 3) * 14) + 'px;--c:' + cols[i % 4] + ';animation-delay:' + (-i * 0.4) + 's"><b></b></span>';
+                var bw = document.createElement('div'); bw.className = 'xm-balls'; bw.setAttribute('aria-hidden', 'true'); bw.innerHTML = balls; document.body.appendChild(bw);
+
+                // trenó (renas sempre puxando na frente)
+                var deer = function (x, nose) {
+                    var leg = function (c, x1, x2) { return '<line class="xm-leg' + c + '" x1="' + x1 + '" y1="38" x2="' + x2 + '" y2="54" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>'; };
+                    return '<g transform="translate(' + x + ' 0)">' + leg('', -10, -14) + leg(' b', -4, -6) + leg(' b', 8, 12) + leg('', 13, 18)
+                        + '<ellipse cx="0" cy="34" rx="18" ry="8" fill="#8a5a2b"/><path d="M-18 30 l-6 -4" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>'
+                        + '<path d="M12 30 L20 16" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><ellipse cx="24" cy="14" rx="8" ry="5" fill="#8a5a2b"/>'
+                        + '<circle cx="25" cy="11" r="1.4" fill="#1b1530"/>' + (nose ? '<circle cx="32" cy="15" r="3" fill="#e11d48"/>' : '')
+                        + '<path d="M19 9 l-4 -9 m2 4 l-6 -2 M23 8 l1 -9 m-0.5 4 l5 -3" stroke="#5a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+                        + '<path d="M10 31 q6 4 12 -2" stroke="#c81e1e" stroke-width="2.5" fill="none"/></g>';
+                };
+                var sled = '<svg viewBox="0 0 240 70" aria-hidden="true"><path d="M78 38 L148 33 M78 42 L190 33" stroke="#8a5a2b" stroke-width="1.5" fill="none"/>' + deer(150, false) + deer(206, true)
+                    + '<circle cx="22" cy="24" r="12" fill="#9a6b3f"/><path d="M14 14 l4 -6 l6 5" fill="#9a6b3f"/>'
+                    + '<circle cx="46" cy="24" r="11" fill="#c81e1e"/><rect x="36" y="26" width="20" height="4" fill="#1b1530"/>'
+                    + '<circle cx="52" cy="11" r="6.5" fill="#f5d0a9"/><path d="M47 14 q5 10 11 0 z" fill="#fff"/><path d="M45 9 q6 -12 14 -2 z" fill="#c81e1e"/><circle cx="43" cy="9" r="2.8" fill="#fff"/><circle cx="55" cy="10" r="1.2" fill="#1b1530"/>'
+                    + '<path d="M6 30 H66 Q80 30 82 14 L86 14 Q86 46 64 48 H14 Q6 48 6 40 Z" fill="#c81e1e"/><path d="M10 34 H64" stroke="#f2b41b" stroke-width="2"/>'
+                    + '<path d="M4 58 H76 Q90 58 92 46" stroke="#f2b41b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 48 V58 M60 48 V58" stroke="#f2b41b" stroke-width="2.5"/></svg>';
+                var sky = document.createElement('div'); sky.className = 'xm-sky'; sky.setAttribute('aria-hidden', 'true');
+                sky.innerHTML = '<div class="xm-sl">' + sled + '</div>'; document.body.appendChild(sky);
+                var sl = sky.firstChild, lado = Math.random() < 0.5 ? 0 : 1;
+                // tempo aleatório: a primeira passada só depois de 2 a 6 minutos; depois, a cada 4 a 12 minutos
+                var rnd = function (a, b) { return (a + Math.random() * (b - a)) * 60000; };
+                var fly = function () {
+                    if (!document.hidden && !document.body.classList.contains('xm-off')) {
+                        sl.classList.remove('go', 'esq'); void sl.offsetWidth;
+                        if (lado++ % 2) sl.classList.add('esq');
+                        sl.classList.add('go');
+                    }
+                    setTimeout(fly, rnd(4, 12));
+                };
+                setTimeout(fly, force === '1' ? 3000 : rnd(2, 6));
+
+                // botão discreto para desligar / ligar
+                var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xm-btn';
+                var sync = function () { var off = isOff(); document.body.classList.toggle('xm-off', off); btn.textContent = off ? '🎄 Ligar enfeites' : '🎄 Desligar enfeites'; };
+                btn.addEventListener('click', function () { try { if (isOff()) localStorage.removeItem(KEY); else localStorage.setItem(KEY, year); } catch (e) {} sync(); });
+                document.body.appendChild(btn); sync();
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+        } catch (e) {}
+    })();
+    </script>
 </body>
 </html>
