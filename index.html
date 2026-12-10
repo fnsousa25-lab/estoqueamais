@@ -523,9 +523,9 @@
                         <span class="nav-txt">Solicitações</span>
                         <span id="badgePedidos" class="hidden bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums">0</span>
                     </a>
-                    <a href="#" onclick="event.preventDefault(); switchView('os')" id="nav-os" title="Pedidos Shopee / Mercado Livre" class="hidden h-full items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
+                    <a href="#" onclick="event.preventDefault(); switchView('os')" id="nav-os" title="Layouts dos pedidos Shopee / Mercado Livre" class="hidden h-full items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="file-text" class="w-4 h-4"></i>
-                        <span class="nav-txt">Pedidos</span>
+                        <span class="nav-txt">Layouts</span>
                         <span id="badgeOs" class="hidden bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums">0</span>
                     </a>
                     <a href="#" onclick="event.preventDefault(); switchView('inbound')" id="nav-inbound" title="Reposição" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
@@ -615,7 +615,7 @@
                     <span id="m-badgePedidos" class="hidden bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
                 </a>
                 <a href="#" onclick="event.preventDefault(); switchView('os')" id="m-nav-os" class="hidden items-center justify-between text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
-                    <div class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4"></i> Pedidos</div>
+                    <div class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4"></i> Layouts</div>
                     <span id="m-badgeOs" class="hidden bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
                 </a>
                 <a href="#" onclick="event.preventDefault(); switchView('inbound')" id="m-nav-inbound" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
@@ -2874,7 +2874,7 @@
                 headerActions.classList.add('hidden');
                 window.renderInboundView();
             } else if (view === 'os') {
-                pageTitle.textContent = "Pedidos";
+                pageTitle.textContent = "Layouts";
                 pageSubtitle.textContent = "Layouts e datas de envio dos pedidos da Shopee e Mercado Livre.";
                 headerActions.classList.add('hidden');
                 window.renderOsView();
@@ -3357,7 +3357,7 @@
             else if (designer) { filters = [filters[1]]; osFilter = 'layout'; }
             const fb = document.getElementById('osFilters');
             fb.innerHTML = osMode === 'quadro' ? '<span class="text-xs font-semibold text-slate-500">Quadro por andamento</span>' : filters.map(f => '<button type="button" onclick="window.osSetFilter(\'' + f[0] + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (osFilter === f[0] ? 'bg-white text-[#4F46E5] border-slate-200 shadow-sm' : 'text-slate-500 border-transparent hover:text-slate-700') + '">' + f[1] + ' <span class="tabular-nums opacity-70">' + f[2] + '</span></button>').join('');
-            document.getElementById('osLegend').textContent = (isImpressor && !isAdmin) ? 'Os pedidos em "Prontos para enviar" já têm layout feito. Depois de imprimir, clique em "Impresso".' : osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
+            document.getElementById('osLegend').textContent = (isImpressor && !isAdmin) ? 'Os pedidos em "Prontos para imprimir" já têm layout feito. Depois de imprimir, clique em "Impresso".' : osMode === 'quadro' ? 'Marque o círculo do item quando o layout ficar pronto, ou arraste o cartão para outra coluna. Depois de imprimir, clique em "Impresso".' : 'Clique no círculo laranja para marcar o layout como pronto (fica cinza; clique de novo para reabrir).';
             const can = isAdmin || isPrinter;
             const match = (o) => !osSearch || (String(o.orderNo || '') + ' ' + (o.items || []).map(i => i.name + ' ' + (i.notes || '')).join(' ')).toLowerCase().includes(osSearch);
             const btn = (txt, fn, cls) => '<button type="button" onclick="' + fn + '" class="px-2.5 py-1 rounded-lg font-semibold text-xs border whitespace-nowrap ' + cls + '">' + txt + '</button>';
@@ -3401,7 +3401,7 @@
                 };
                 let cols = [
                     ['layout', 'Fazer layout', 'bg-orange-500', q.filter(o => o.status !== 'concluida' && osPending(o) > 0).sort(dsort), true],
-                    ['pronto', 'Prontos para enviar', 'bg-[#4F46E5]', q.filter(o => o.status !== 'concluida' && osPending(o) === 0).sort(dsort), true],
+                    ['pronto', 'Prontos para imprimir', 'bg-[#4F46E5]', q.filter(o => o.status !== 'concluida' && osPending(o) === 0).sort(dsort), true],
                     ['enviada', 'Enviadas (últimas 15)', 'bg-slate-500', q.filter(o => o.status === 'concluida').sort((a, b) => (b.concludedAt || 0) - (a.concludedAt || 0)).slice(0, 15), false]
                 ];
                 if (designer) cols = cols.slice(0, 2);   // arte-final: fazer layout e imprimir os prontos
@@ -3437,7 +3437,7 @@
         };
         const osPrintedChip = (o) => '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap" title="Registrado em Solicitações como impresso">🖨 Impresso' + (o.printedBy ? ' · ' + qrEsc(o.printedBy) : '') + (o.printedAt ? ' ' + osFmt(o.printedAt) : '') + '</span>';
 
-        // Quadro: arrastar o cartão entre "Fazer layout", "Prontos para enviar" e "Enviadas"
+        // Quadro: arrastar o cartão entre "Fazer layout", "Prontos para imprimir" e "Enviadas"
         let osSortables = [];
         function osBindBoard(box) {
             osSortables.forEach(s => { try { s.destroy(); } catch (e) {} });
