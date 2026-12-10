@@ -286,6 +286,23 @@
         html.dark .inv-tabs { background: #0f172a; border-color: #334155; } html.dark .inv-tabs button.on { color: #a5b4fc; }
         html.dark .cus-toggle { background: rgba(124,58,237,.12); border-color: rgba(167,139,250,.35); } html.dark .cus-toggle b { color: #ddd6fe; } html.dark .cus-toggle small { color: #c4b5fd; }
         html.dark .cus-card img, html.dark .cus-noimg, html.dark .cus-info code { background: #1f2937; border-color: #334155; }
+        /* Etiquetas QR: quantidade por produto */
+        .qr-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .6rem 1rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-size: .75rem; font-weight: 700; color: #475569; }
+        .qr-quick span { margin-right: .25rem; }
+        .qr-quick button { padding: .3rem .65rem; border-radius: .45rem; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; font-size: .75rem; color: #334155; cursor: pointer; }
+        .qr-quick button:hover { border-color: #4F46E5; color: #4F46E5; }
+        .qr-qty { display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: .5rem; overflow: hidden; flex-shrink: 0; background: #fff; opacity: .45; }
+        .qr-row.on .qr-qty { opacity: 1; border-color: #a5b4fc; }
+        .qr-qty button { width: 1.9rem; height: 2rem; border: 0; background: #f1f5f9; font-weight: 800; font-size: 1rem; color: #334155; cursor: pointer; }
+        .qr-qty button:hover { background: #e0e7ff; color: #4F46E5; }
+        .qr-qty input { width: 2.8rem; height: 2rem; border: 0; text-align: center; font-weight: 800; font-size: .875rem; outline: none; -moz-appearance: textfield; background: transparent; color: #0f172a; }
+        .qr-qty input::-webkit-outer-spin-button, .qr-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .qr-row.on { border-color: #c7d2fe !important; background: #f5f7ff; }
+        .qr-stk { font-family: ui-sans-serif, system-ui, sans-serif; }
+        html.dark .qr-quick { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        html.dark .qr-quick button, html.dark .qr-qty { background: #1f2937; border-color: #334155; color: #e2e8f0; }
+        html.dark .qr-qty button { background: #111827; color: #e2e8f0; } html.dark .qr-qty input { color: #f1f5f9; }
+        html.dark .qr-row.on { background: rgba(79,70,229,.12); border-color: rgba(129,140,248,.45) !important; }
         /* Quadro de pedidos: arrastar cartões entre colunas */
         .os-card[data-drag="1"] { cursor: grab; }
         .os-card[data-drag="1"]:active { cursor: grabbing; }
@@ -1875,11 +1892,16 @@
                 </div>
                 <button onclick="qrLabelsToggleAll()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs border border-slate-200 shrink-0">Marcar / desmarcar todos</button>
             </div>
+            <div class="qr-quick">
+                <span>Quantidade para os marcados:</span>
+                <button type="button" onclick="qrQuickQty(1)">1</button><button type="button" onclick="qrQuickQty(2)">2</button><button type="button" onclick="qrQuickQty(3)">3</button><button type="button" onclick="qrQuickQty(5)">5</button>
+                <button type="button" onclick="qrQuickQty('estoque')" title="Uma etiqueta para cada peça em estoque">Igual ao estoque</button>
+            </div>
             <div id="qrLabelsList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2"></div>
             <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row gap-3 sm:items-center shrink-0">
                 <div class="flex items-center gap-2">
                     <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider shrink-0">Tamanho</label>
-                    <select id="qrLabelsSize" class="p-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white">
+                    <select id="qrLabelsSize" onchange="qrUpdatePrintBtn()" class="p-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white">
                         <option value="small">Pequena (4 por linha)</option>
                         <option value="medium" selected>Média (3 por linha)</option>
                         <option value="large">Grande (2 por linha)</option>
@@ -4629,7 +4651,9 @@
                     const now = new Date();
                     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
                     document.getElementById('inboundDate').value = now.toISOString().slice(0, 16);
-                    showCustomAlert("A reposição de estoque foi registrada com sucesso!", "Entrada Registrada", "success");
+                    if (isAdmin) {
+                        if (await showCustomConfirm('A reposição foi registrada!<br><b>' + quantity + 'x ' + qrEsc(item.name || 'produto') + '</b><br><br>Quer imprimir ' + quantity + ' etiqueta' + (quantity > 1 ? 's' : '') + ' QR deste produto?', 'Entrada Registrada', 'success', 'Imprimir ' + quantity + ' etiqueta' + (quantity > 1 ? 's' : ''))) window.openQrLabelsModal(item.id, quantity);
+                    } else showCustomAlert("A reposição de estoque foi registrada com sucesso!", "Entrada Registrada", "success");
                 } catch (error) {
                     showCustomAlert("Erro ao registar entrada:<br>" + error.message, "Erro", "error");
                 } finally {
@@ -5148,11 +5172,32 @@
             return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-q} ${-q} ${n + q * 2} ${n + q * 2}" width="100%" height="100%" shape-rendering="crispEdges"><rect x="${-q}" y="${-q}" width="${n + q * 2}" height="${n + q * 2}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
         }
         function qrLabelItems() { return qrEcommerceItems().sort((a, b) => (a.name || '').localeCompare(b.name || '')); }
+        // Quantidade de etiquetas por produto (padrão 1)
+        let qrQty = {};
+        const QR_MAX = 500;
+        const qrQtyOf = (id) => Math.max(1, Math.min(QR_MAX, parseInt(qrQty[id], 10) || 1));
+        const QR_PER_PAGE = { small: 20, medium: 12, large: 6 };
+        function qrTotal() { let t = 0; qrSelected.forEach(id => { t += qrQtyOf(id); }); return t; }
         function qrUpdatePrintBtn() {
-            const btn = document.getElementById('qrLabelsPrintBtn'), n = qrSelected.size;
-            document.getElementById('qrLabelsPrintText').textContent = n === 0 ? 'Selecione um produto' : `Imprimir ${n} código${n > 1 ? 's' : ''} QR`;
-            btn.disabled = n === 0;
+            const btn = document.getElementById('qrLabelsPrintBtn'), n = qrSelected.size, t = qrTotal();
+            const per = QR_PER_PAGE[document.getElementById('qrLabelsSize').value] || 12, pages = Math.max(1, Math.ceil(t / per));
+            document.getElementById('qrLabelsPrintText').textContent = n === 0 ? 'Selecione um produto' : t > 1000 ? 'Máximo de 1000 etiquetas por vez (' + t + ')' : `Imprimir ${t} etiqueta${t > 1 ? 's' : ''} (${n} produto${n > 1 ? 's' : ''} · cerca de ${pages} folha${pages > 1 ? 's' : ''})`;
+            btn.disabled = n === 0 || t > 1000;
         }
+        window.qrUpdatePrintBtn = qrUpdatePrintBtn; window.qrQtyOf = qrQtyOf;
+        window.qrSetQty = function (id, v) {
+            const q = Math.max(1, Math.min(QR_MAX, parseInt(v, 10) || 1));
+            qrQty[id] = q; qrSelected.add(id);
+            const row = document.querySelector('#qrLabelsList [data-qr="' + id + '"]');
+            if (row) { const inp = row.querySelector('.qr-qty input'); if (inp && document.activeElement !== inp) inp.value = q; const cb = row.querySelector('input[type=checkbox]'); if (cb) cb.checked = true; row.classList.add('on'); }
+            qrUpdatePrintBtn();
+        };
+        window.qrStepQty = function (id, d) { window.qrSetQty(id, qrQtyOf(id) + d); const row = document.querySelector('#qrLabelsList [data-qr="' + id + '"] .qr-qty input'); if (row) row.value = qrQtyOf(id); };
+        window.qrQuickQty = function (v) {
+            if (!qrSelected.size) { showCustomAlert('Marque primeiro os produtos que vão ter etiqueta.', 'Etiquetas', 'warning'); return; }
+            qrSelected.forEach(id => { if (v === 'estoque') { const it = inventory.find(i => i.id === id); qrQty[id] = Math.max(1, Math.min(QR_MAX, (it && it.quantity) || 1)); } else qrQty[id] = v; });
+            renderQrLabelsList();
+        };
         window.renderQrLabelsList = function () {
             const term = (document.getElementById('qrLabelsSearch').value || '').toLowerCase();
             const list = qrLabelItems().filter(i => (i.name || '').toLowerCase().includes(term) || (i.sku || '').toLowerCase().includes(term));
@@ -5160,14 +5205,15 @@
             box.innerHTML = list.length === 0
                 ? '<div class="p-8 text-center text-slate-400 font-medium text-sm">Nenhum produto encontrado.</div>'
                 : list.map(i => `
-                    <label class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
+                    <label data-qr="${i.id}" class="qr-row ${qrSelected.has(i.id) ? 'on' : ''} flex items-center gap-3 p-2.5 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
                         <input type="checkbox" class="w-4 h-4 accent-[#4F46E5] shrink-0" ${qrSelected.has(i.id) ? 'checked' : ''} onchange="qrToggle(${i.id}, this.checked)">
                         <div class="w-9 h-9 rounded-md overflow-hidden border border-slate-200 bg-slate-100 shrink-0">${i.image ? `<img src="${qrEsc(i.image)}" alt="" class="w-full h-full object-cover">` : ''}</div>
-                        <div class="min-w-0"><div class="font-semibold text-slate-800 text-sm truncate">${qrEsc(i.name || 'Sem nome')}</div><div class="text-xs text-slate-400 font-mono">${qrEsc(i.sku || 'Sem SKU')}</div></div>
+                        <div class="min-w-0 flex-1"><div class="font-semibold text-slate-800 text-sm truncate">${qrEsc(i.name || 'Sem nome')}</div><div class="text-xs text-slate-400 font-mono">${qrEsc(i.sku || 'Sem SKU')} <span class="qr-stk">· estoque ${i.quantity || 0}</span></div></div>
+                        <div class="qr-qty" onclick="event.stopPropagation()" title="Quantas etiquetas deste produto"><button type="button" onclick="event.preventDefault();qrStepQty(${i.id},-1)">–</button><input type="number" min="1" max="500" value="${qrQtyOf(i.id)}" onclick="event.preventDefault();this.focus();this.select()" oninput="qrSetQty(${i.id}, this.value)" onblur="this.value=qrQtyOf(${i.id})"><button type="button" onclick="event.preventDefault();qrStepQty(${i.id},1)">+</button></div>
                     </label>`).join('');
             qrUpdatePrintBtn();
         };
-        window.qrToggle = function (id, checked) { if (checked) qrSelected.add(id); else qrSelected.delete(id); qrUpdatePrintBtn(); };
+        window.qrToggle = function (id, checked) { if (checked) qrSelected.add(id); else qrSelected.delete(id); const row = document.querySelector('#qrLabelsList [data-qr="' + id + '"]'); if (row) row.classList.toggle('on', checked); qrUpdatePrintBtn(); };
         window.qrLabelsToggleAll = function () {
             const term = (document.getElementById('qrLabelsSearch').value || '').toLowerCase();
             const visible = qrLabelItems().filter(i => (i.name || '').toLowerCase().includes(term) || (i.sku || '').toLowerCase().includes(term));
@@ -5175,10 +5221,13 @@
             visible.forEach(i => { if (allOn) qrSelected.delete(i.id); else qrSelected.add(i.id); });
             renderQrLabelsList();
         };
-        window.openQrLabelsModal = function () {
+        window.openQrLabelsModal = function (onlyId, qty) {
             if (!isAdmin) return;
-            qrSelected = new Set(qrLabelItems().map(i => i.id));
-            document.getElementById('qrLabelsSearch').value = '';
+            qrQty = {};
+            const one = onlyId ? inventory.find(i => i.id === onlyId) : null;
+            if (one) { qrSelected = new Set([one.id]); qrQty[one.id] = Math.max(1, Math.min(QR_MAX, parseInt(qty, 10) || 1)); }
+            else qrSelected = new Set(qrLabelItems().map(i => i.id));
+            document.getElementById('qrLabelsSearch').value = one ? (one.name || '') : '';
             renderQrLabelsList();
             qrShowModal('qrLabelsModal');
             lucide.createIcons({ root: document.getElementById('qrLabelsModal') });
@@ -5199,7 +5248,12 @@
             window.addEventListener('afterprint', cleanup);
             setTimeout(() => window.print(), 150);
         }
-        window.printSelectedQr = function () { if (!isAdmin || qrSelected.size === 0) return; printQrLabels(qrLabelItems().filter(i => qrSelected.has(i.id)).map(i => i.id), document.getElementById('qrLabelsSize').value); };
+        window.printSelectedQr = function () {
+            if (!isAdmin || qrSelected.size === 0 || qrTotal() > 1000) return;
+            const ids = [];
+            qrLabelItems().filter(i => qrSelected.has(i.id)).forEach(i => { for (let k = 0; k < qrQtyOf(i.id); k++) ids.push(i.id); });
+            printQrLabels(ids, document.getElementById('qrLabelsSize').value);
+        };
         window.printSingleQr = function (id) { if (!isAdmin) return; printQrLabels([id], 'medium'); };
 
         // ===== MANTER LOGADO: só sai quando clicar em "Sair" =====
