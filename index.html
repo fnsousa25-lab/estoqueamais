@@ -911,9 +911,11 @@
                                 Registar Nova Entrada
                             </h3>
                             <form id="inboundForm" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+                                <div id="inboundPicked" class="hidden lg:col-span-12" style="order:99"></div>
                                 <div class="lg:col-span-5">
                                     <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Produto *</label>
-                                    <select required id="inboundProductId" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-slate-800 bg-white font-medium text-sm cursor-pointer">
+                                    <input type="text" id="inboundProductSearch" placeholder="Buscar produto (nome, SKU ou categoria)" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-slate-800 bg-white font-medium text-sm">
+                                    <select id="inboundProductId" class="hidden" tabindex="-1" aria-hidden="true">
                                         <option value="">Carregando catálogo...</option>
                                     </select>
                                 </div>
@@ -3988,7 +3990,7 @@
         // ===== BUSCA DE PRODUTO COM FOTO =====
         // Liga a um campo de texto: digitando, abre uma lista com foto, nome, SKU e estoque dos produtos do e-commerce.
         const ppNorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const ppProducts = () => inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce');
+        const ppProducts = (all) => all ? inventory.slice() : inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce');
         const ppStock = (it) => { const q = it.quantity || 0; const cls = q === 0 ? 'pp-out' : q <= thrOf(it) ? 'pp-low' : 'pp-ok'; return '<span class="pp-stock ' + cls + '">Estoque: ' + q + '</span>'; };
         const ppImg = (it) => it && it.image ? '<img class="pp-img" src="' + qrEsc(it.image) + '" alt="">' : '<div class="pp-img pp-noimg">sem foto</div>';
         window.ppCard = (it) => it ? '<div class="pp-card">' + ppImg(it) + '<div class="min-w-0"><div class="pp-name">' + qrEsc(it.name || 'Sem nome') + '</div><div class="pp-meta">' + (it.sku ? '<span class="pp-sku">' + qrEsc(it.sku) + '</span>' : '') + ppStock(it) + (it.category ? '<span>' + qrEsc(it.category) + '</span>' : '') + '</div></div></div>' : '';
@@ -4008,7 +4010,7 @@
             if (!ppActive) return;
             const q = ppNorm(ppActive.input.value).trim();
             const words = q.split(/\s+/).filter(Boolean);
-            let list = ppProducts().filter(it => { const hay = ppNorm((it.name || '') + ' ' + (it.sku || '') + ' ' + (it.category || '')); return words.every(w => hay.includes(w)); });
+            let list = ppProducts(ppActive.all).filter(it => { const hay = ppNorm((it.name || '') + ' ' + (it.sku || '') + ' ' + (it.category || '')); return words.every(w => hay.includes(w)); });
             list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
             ppActive.list = list.slice(0, 60); ppActive.idx = Math.min(ppActive.idx, ppActive.list.length - 1);
             if (!ppDrop) { ppDrop = document.createElement('div'); ppDrop.className = 'pp-drop'; ppDrop.addEventListener('mousedown', e => e.preventDefault()); document.body.appendChild(ppDrop); }
@@ -4025,10 +4027,10 @@
             ppClose();
             a.onPick(it);
         }
-        window.attachProductPicker = function(input, onPick) {
+        window.attachProductPicker = function(input, onPick, opts) {
             if (!input || input.dataset.pp) return; input.dataset.pp = '1';
             input.setAttribute('autocomplete', 'off'); input.removeAttribute('list');
-            const open = () => { if (ppActive && ppActive.input !== input) ppClose(); ppActive = ppActive || { input, onPick, idx: 0, list: [] }; ppRender(); };
+            const open = () => { if (ppActive && ppActive.input !== input) ppClose(); ppActive = ppActive || { input, onPick, idx: 0, list: [], all: !!(opts && opts.all) }; ppRender(); };
             input.addEventListener('focus', open);
             input.addEventListener('click', open);
             input.addEventListener('input', () => { open(); ppActive.idx = 0; ppRender(); });
@@ -4302,6 +4304,20 @@
 
         const inboundForm = document.getElementById('inboundForm');
         if (inboundForm) {
+            // Busca com foto: escolher na lista preenche o produto da entrada
+            window.inboundShowPicked = (it) => { const box = document.getElementById('inboundPicked'); if (!box) return; box.innerHTML = it ? window.ppCard(it) : ''; box.classList.toggle('hidden', !it); };
+            const iSearch = document.getElementById('inboundProductSearch'), iSel = document.getElementById('inboundProductId');
+            if (iSearch && iSel) {
+                window.attachProductPicker(iSearch, (it) => {
+                    iSel.value = String(it.id);
+                    window.inboundShowPicked(it);
+                    const q = document.getElementById('inboundQuantity'); if (q) q.focus();
+                }, { all: true });
+                iSearch.addEventListener('input', () => {
+                    const cur = inventory.find(i => String(i.id) === iSel.value);
+                    if (iSel.value && (!cur || (cur.name || '') !== iSearch.value)) { iSel.value = ''; window.inboundShowPicked(null); }
+                });
+            }
             inboundForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const btn = document.getElementById('inboundSubmitBtn');
@@ -4313,10 +4329,11 @@
                     const quantity = parseInt(document.getElementById('inboundQuantity').value);
                     const dateVal = document.getElementById('inboundDate').value;
                     const item = inventory.find(i => i.id === productId);
-                    if (!item) throw new Error("Produto não encontrado.");
+                    if (!item) throw new Error("Escolha o produto na lista da busca (digite o nome e clique nele).");
                     await adjustStock(item, quantity);
                     await saveInboundToCloud({ id: Date.now(), productId: item.id, name: item.name || '', sku: item.sku || '', quantity, date: new Date(dateVal).toISOString(), collaborator: currentCollaborator });
                     inboundForm.reset();
+                    window.inboundShowPicked(null);
                     const now = new Date();
                     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
                     document.getElementById('inboundDate').value = now.toISOString().slice(0, 16);
