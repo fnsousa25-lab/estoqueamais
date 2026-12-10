@@ -1843,6 +1843,7 @@
         }
         const roleOf = (u) => (u && u.role === 'admin') ? 'admin' : (u && u.role === 'impressor') ? 'impressor' : 'colab';
         const roleLabel = (r) => r === 'admin' ? 'Administrador' : r === 'impressor' ? 'Arte-final' : 'Colaborador';
+        const nameKey = (n) => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
         // ===== LOGIN SEGURO (Firebase Authentication) =====
         // Cada pessoa tem uma conta própria no Firebase. As regras do banco só liberam os dados para quem
         // tem um perfil ATIVO em "members". O e-mail da conta é interno (nunca recebe mensagens):
