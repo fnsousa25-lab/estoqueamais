@@ -160,6 +160,28 @@
         #topHeader.hdr-tight-1 #topNav > a { padding-left: .55rem; padding-right: .55rem; }
         #topHeader.hdr-tight-2 .hdr-squeeze-2 { display: none !important; }
         #adminMenuBlock.nav-admin { position: sticky; right: 0; z-index: 1; }
+        /* Configurações: blocos de cards (1 coluna no celular, 2 no tablet, 3 no computador) */
+        #view-settings:not(.hidden) { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+        @media (min-width: 768px) { #view-settings:not(.hidden) { grid-template-columns: repeat(2, minmax(0, 1fr)); } #view-settings .set-wide { grid-column: 1 / -1; } }
+        @media (min-width: 1280px) { #view-settings:not(.hidden) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #view-settings .set-wide { grid-column: span 2 / span 2; } }
+        /* Busca de produto com foto (Novo pedido e Solicitação de material) */
+        .pp-drop { position: fixed; z-index: 200; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; box-shadow: 0 12px 32px rgba(15,23,42,.18); overflow-y: auto; max-height: 20rem; padding: .25rem; }
+        .pp-row { display: flex; align-items: center; gap: .65rem; padding: .45rem .5rem; border-radius: .55rem; cursor: pointer; }
+        .pp-row:hover, .pp-row.pp-on { background: #eef2ff; }
+        .pp-img { width: 2.75rem; height: 2.75rem; border-radius: .5rem; object-fit: cover; border: 1px solid #e2e8f0; background: #f8fafc; flex-shrink: 0; }
+        .pp-noimg { display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: .65rem; font-weight: 700; }
+        .pp-name { font-size: .8125rem; font-weight: 700; color: #0f172a; line-height: 1.2; }
+        .pp-meta { font-size: .6875rem; color: #64748b; margin-top: .15rem; display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+        .pp-sku { font-family: ui-monospace, monospace; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .3rem; padding: 0 .3rem; }
+        .pp-stock { font-weight: 700; }
+        .pp-stock.pp-low { color: #b45309; } .pp-stock.pp-out { color: #e11d48; } .pp-stock.pp-ok { color: #047857; }
+        .pp-empty { padding: 1rem; text-align: center; font-size: .75rem; color: #94a3b8; font-weight: 600; }
+        .pp-card { display: flex; align-items: center; gap: .75rem; padding: .5rem; border: 1px solid #e2e8f0; border-radius: .75rem; background: #fff; }
+        .pp-card .pp-img { width: 3.5rem; height: 3.5rem; }
+        html.dark .pp-drop, html.dark .pp-card { background: #111827; border-color: #334155; }
+        html.dark .pp-row:hover, html.dark .pp-row.pp-on { background: rgba(79,70,229,.22); }
+        html.dark .pp-name { color: #f1f5f9; } html.dark .pp-sku { background: #1f2937; border-color: #334155; color: #cbd5e1; }
+        html.dark .pp-img { border-color: #334155; background: #1f2937; }
         /* Quadro de pedidos: arrastar cartões entre colunas */
         .os-card[data-drag="1"] { cursor: grab; }
         .os-card[data-drag="1"]:active { cursor: grabbing; }
@@ -824,7 +846,8 @@
                                         <div id="pedidoImagePreview" class="hidden w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-white">
                                             <img id="pedidoPreviewImg" src="" alt="Foto" class="w-full h-full object-cover">
                                         </div>
-                                        <select required id="pedidoProductId" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-slate-800 bg-white font-medium text-sm cursor-pointer">
+                                        <input type="text" id="pedidoProductSearch" placeholder="Buscar produto (nome, SKU ou categoria)" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-slate-800 bg-white font-medium text-sm">
+                                        <select id="pedidoProductId" class="hidden" tabindex="-1" aria-hidden="true">
                                             <option value="">Carregando catálogo...</option>
                                         </select>
                                     </div>
@@ -1094,7 +1117,7 @@
                     </div>
 
                     <!-- ===================================================
-                         VIEW: O.S. SHOPEE (layouts e produção dos pedidos da Shopee)
+                         VIEW: PEDIDOS (layouts e produção dos pedidos da Shopee e do Mercado Livre)
                          =================================================== -->
                     <div id="view-os" class="hidden space-y-5">
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1130,7 +1153,7 @@
                                 <div class="p-5 space-y-4">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                         <div>
-                                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nº do pedido Shopee *</label>
+                                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nº do pedido (Shopee ou Mercado Livre) *</label>
                                             <input oninput="window.osCheckDup()" type="text" id="osOrderNo" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none text-sm font-medium">
                                             <p id="osDupWarn" class="hidden mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5"></p>
                                         </div>
@@ -1149,7 +1172,6 @@
                                             <button type="button" onclick="window.osAddItemRow()" class="text-xs font-semibold text-[#4F46E5] hover:underline inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar item</button>
                                         </div>
                                         <div id="osItemsBox" class="space-y-3"></div>
-                                        <datalist id="osProductList"></datalist>
                                     </div>
                                 </div>
                                 <div class="px-5 py-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50/60 rounded-b-2xl">
@@ -1168,73 +1190,8 @@
                     <!-- ===================================================
                          VIEW: CONFIGURAÇÕES (ADMIN)
                          =================================================== -->
-                    <div id="view-settings" class="hidden space-y-5">
-                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
-                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
-                                <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
-                                <h3 class="text-sm font-bold text-slate-900">Lixeira</h3>
-                            </div>
-                            <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <p class="text-sm text-slate-600">Produtos arquivados ficam guardados aqui. Você pode restaurar ou esvaziar.</p>
-                                <button type="button" onclick="switchView('trash')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 whitespace-nowrap"><i data-lucide="trash-2" class="w-4 h-4"></i> Abrir Lixeira</button>
-                            </div>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <i data-lucide="tags" class="text-emerald-600 w-4 h-4"></i>
-                                Categorias
-                            </h3>
-                            <form id="categoryForm" onsubmit="window.saveNewCategory(event)" class="flex flex-col sm:flex-row gap-3 items-end">
-                                <div class="flex-1 w-full">
-                                    <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nome da Nova Categoria *</label>
-                                    <input type="text" required id="newCategoryName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none text-slate-800 bg-white font-medium text-sm" placeholder="Ex: Bobinas de Vinil">
-                                </div>
-                                <button type="submit" id="categorySubmitBtn" class="w-full sm:w-auto px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
-                                    Adicionar
-                                </button>
-                            </form>
-                        </div>
-
-                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
-                            <div class="px-4 py-3.5 border-b border-slate-200/80 bg-slate-50/70">
-                                <h3 class="text-sm font-bold text-slate-900">Categorias Registradas</h3>
-                            </div>
-                            <div class="overflow-x-auto overflow-y-auto" style="max-height:24rem">
-                                <table class="resp-table w-full text-left border-collapse min-w-[450px]">
-                                    <thead>
-                                        <tr class="text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200 bg-slate-50/40">
-                                            <th class="px-4 py-3 font-semibold">Nome da Categoria</th>
-                                            <th class="px-4 py-3 font-semibold text-right w-20">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="categoriesTableBody" class="divide-y divide-slate-100 text-sm">
-                                        <tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">Carregando categorias da nuvem...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
-                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
-                                <i data-lucide="sliders" class="w-4 h-4 text-[#4F46E5]"></i>
-                                <h3 class="text-sm font-bold text-slate-900">Regras de Negócio</h3>
-                            </div>
-                            <div class="p-5">
-                                <label class="block text-xs font-semibold text-slate-700 mb-2">Ponto de Reposição (Estoque Baixo)</label>
-                                <div class="flex items-center gap-3">
-                                    <input type="number" id="settingLowStock" value="10" min="1" class="w-24 p-2 border border-slate-300 rounded-lg focus:border-[#4F46E5] outline-none text-slate-900 font-bold text-center bg-white tabular-nums">
-                                    <span class="text-slate-500 font-medium text-sm">unidades mínimas</span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-2">O painel emitirá alertas visuais automáticos quando os produtos atingirem este limite.</p>
-                                <div class="mt-5 pt-4 border-t border-slate-100">
-                                    <button id="saveSettingsBtn" onclick="window.saveSettings()" class="px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
-                                        Salvar Alterações
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div id="view-settings" class="hidden">
+                                                <div class="set-card set-wide bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
                                 <i data-lucide="users" class="w-4 h-4 text-violet-600"></i>
                                 <h3 class="text-sm font-bold text-slate-900">Usuários e Senhas</h3>
@@ -1269,12 +1226,74 @@
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                        <div class="set-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
+                                <i data-lucide="tags" class="w-4 h-4 text-emerald-600"></i>
+                                <h3 class="text-sm font-bold text-slate-900">Categorias</h3>
+                            </div>
+                            <div class="p-4">
+                                <form id="categoryForm" onsubmit="window.saveNewCategory(event)" class="flex gap-2 items-end">
+                                <div class="flex-1 w-full">
+                                    <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nova categoria</label>
+                                    <input type="text" required id="newCategoryName" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none text-slate-800 bg-white font-medium text-sm" placeholder="Ex: Bobinas de Vinil">
+                                </div>
+                                <button type="submit" id="categorySubmitBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
+                                    Adicionar
+                                </button>
+                            </form>
+                                <div class="mt-3 border border-slate-200 rounded-lg overflow-y-auto" style="max-height:15rem">
+                                <table class="resp-table w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200 bg-slate-50/40">
+                                            <th class="px-4 py-3 font-semibold">Nome da Categoria</th>
+                                            <th class="px-4 py-3 font-semibold text-right w-20">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoriesTableBody" class="divide-y divide-slate-100 text-sm">
+                                        <tr><td colspan="2" class="p-12 text-center text-slate-400 font-medium">Carregando categorias da nuvem...</td></tr>
+                                    </tbody>
+                                </table>
+                                </div>
+                            </div>
+                        </div>
+
+                                                <div class="set-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
+                                <i data-lucide="sliders" class="w-4 h-4 text-[#4F46E5]"></i>
+                                <h3 class="text-sm font-bold text-slate-900">Regras de Negócio</h3>
+                            </div>
+                            <div class="p-5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-2">Ponto de Reposição (Estoque Baixo)</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="settingLowStock" value="10" min="1" class="w-24 p-2 border border-slate-300 rounded-lg focus:border-[#4F46E5] outline-none text-slate-900 font-bold text-center bg-white tabular-nums">
+                                    <span class="text-slate-500 font-medium text-sm">unidades mínimas</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2">O painel emitirá alertas visuais automáticos quando os produtos atingirem este limite.</p>
+                                <div class="mt-5 pt-4 border-t border-slate-100">
+                                    <button id="saveSettingsBtn" onclick="window.saveSettings()" class="px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold rounded-lg transition-all shadow-sm text-sm">
+                                        Salvar Alterações
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                                                <div class="set-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
+                                <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+                                <h3 class="text-sm font-bold text-slate-900">Lixeira</h3>
+                            </div>
+                            <div class="p-5 flex flex-col gap-3">
+                                <p class="text-sm text-slate-600">Produtos arquivados ficam guardados aqui. Você pode restaurar ou esvaziar.</p>
+                                <button type="button" onclick="switchView('trash')" class="self-start inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 whitespace-nowrap"><i data-lucide="trash-2" class="w-4 h-4"></i> Abrir Lixeira</button>
+                            </div>
+                        </div>
+
+                                                <div class="set-card bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                             <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center gap-2 bg-slate-50/70">
                                 <i data-lucide="download-cloud" class="w-4 h-4 text-emerald-600"></i>
                                 <h3 class="text-sm font-bold text-slate-900">Exportação de Dados</h3>
                             </div>
-                            <div class="p-5 flex flex-col sm:flex-row gap-3">
+                            <div class="p-5 flex flex-col gap-3">
                                 <button onclick="window.exportInventoryCSV()" class="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-semibold rounded-lg transition-all flex-1 text-sm">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Inventário Atual (.CSV)
                                 </button>
@@ -1284,7 +1303,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-xl border border-rose-200 shadow-sm overflow-hidden">
+                                                <div class="set-card bg-white rounded-xl border border-rose-200 shadow-sm overflow-hidden">
                             <div class="px-5 py-3.5 border-b border-rose-100 bg-rose-50/60 flex items-center gap-2">
                                 <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
                                 <h3 class="text-sm font-bold text-rose-900">Manutenção de Banco de Dados</h3>
@@ -3511,7 +3530,7 @@
             const row = document.createElement('div');
             row.className = 'osrow p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5';
             row.dataset.keep = JSON.stringify({ layout: it.layout || '', layoutBy: it.layoutBy || '', layoutDoneAt: it.layoutDoneAt || null, productId: it.productId || null });
-            row.innerHTML = '<div class="grid grid-cols-12 gap-2"><div class="col-span-9 flex items-center gap-2"><div class="os-thumb hidden w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-white"><img alt="" class="w-full h-full object-cover"></div><input type="text" list="osProductList" placeholder="Produto cadastrado (digite o nome ou o SKU) *" autocomplete="off" class="os-name w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium outline-none focus:border-[#4F46E5] bg-white"></div><input type="number" min="1" placeholder="Qtd" class="os-qty col-span-3 px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium outline-none focus:border-[#4F46E5] bg-white"></div><div class="os-warn hidden text-[11px] font-semibold text-amber-600">Este produto não está no cadastro do sistema.</div><input type="text" placeholder="Personalização do cliente (nome, cor, texto...)" autocomplete="off" class="os-notes w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#4F46E5] bg-white"><div class="flex items-center justify-between"><label class="hidden items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" checked class="os-layout w-4 h-4 accent-[#4F46E5]"> Precisa de layout</label><button type="button" class="text-xs font-semibold text-rose-600 hover:underline" onclick="this.closest(\'.osrow\').remove()">Remover item</button></div>';
+            row.innerHTML = '<div class="grid grid-cols-12 gap-2"><div class="col-span-9 flex items-center gap-2"><input type="text" placeholder="Buscar produto cadastrado (nome, SKU ou categoria) *" autocomplete="off" class="os-name w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium outline-none focus:border-[#4F46E5] bg-white"></div><input type="number" min="1" placeholder="Qtd" class="os-qty col-span-3 px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium outline-none focus:border-[#4F46E5] bg-white"></div><div class="os-pinfo hidden"></div><div class="os-warn hidden text-[11px] font-semibold text-amber-600">Este produto não está no cadastro do sistema.</div><input type="text" placeholder="Personalização do cliente (nome, cor, texto...)" autocomplete="off" class="os-notes w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#4F46E5] bg-white"><div class="flex items-center justify-between"><label class="hidden items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" checked class="os-layout w-4 h-4 accent-[#4F46E5]"> Precisa de layout</label><button type="button" class="text-xs font-semibold text-rose-600 hover:underline" onclick="this.closest(\'.osrow\').remove()">Remover item</button></div>';
             row.querySelector('.os-name').value = it.name || '';
             row.querySelector('.os-qty').value = it.qty || 1;
             row.querySelector('.os-notes').value = it.notes || '';
@@ -3519,13 +3538,14 @@
             const upd = () => {
                 const v = row.querySelector('.os-name').value.trim();
                 const m = v ? osFindProduct(v) : null;
-                const th = row.querySelector('.os-thumb');
-                if (m && m.image) { th.querySelector('img').src = m.image; th.classList.remove('hidden'); } else th.classList.add('hidden');
+                const pi = row.querySelector('.os-pinfo');
+                pi.innerHTML = m ? window.ppCard(m) : ''; pi.classList.toggle('hidden', !m);
                 row.querySelector('.os-warn').classList.toggle('hidden', !v || !!m);
                 if (m && v !== m.name) { /* escolheu pelo SKU: troca pelo nome do cadastro */ if ((m.sku || '').trim().toLowerCase() === v.toLowerCase()) row.querySelector('.os-name').value = m.name; }
             };
             row.querySelector('.os-name').addEventListener('input', upd);
             row.querySelector('.os-name').addEventListener('change', upd);
+            window.attachProductPicker(row.querySelector('.os-name'), () => { upd(); const qty = row.querySelector('.os-qty'); if (qty) { qty.focus(); qty.select(); } });
             box.appendChild(row);
             upd();
         };
@@ -3552,7 +3572,6 @@
             document.getElementById('osOrderNo').value = o ? (o.orderNo || '') : '';
             document.getElementById('osDeadline').value = o ? (o.deadline || '') : '';
             document.getElementById('osNote').value = o ? (o.note || '') : '';
-            document.getElementById('osProductList').innerHTML = inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce').map(i => '<option value="' + qrEsc(i.name || '') + '">' + qrEsc(i.sku || '') + '</option>').join('');
             document.getElementById('osItemsBox').innerHTML = '';
             ((o && o.items && o.items.length) ? o.items : [null]).forEach(it => window.osAddItemRow(it || undefined));
             document.getElementById('osModal').classList.remove('hidden');
@@ -3564,7 +3583,7 @@
             const orderNo = document.getElementById('osOrderNo').value.trim();
             const deadline = document.getElementById('osDeadline').value;
             const note = document.getElementById('osNote').value.trim();
-            if (!orderNo) { showCustomAlert('Informe o número do pedido da Shopee.', 'Campo obrigatório', 'warning'); return; }
+            if (!orderNo) { showCustomAlert('Informe o número do pedido (Shopee ou Mercado Livre).', 'Campo obrigatório', 'warning'); return; }
             if (!deadline) { showCustomAlert('Informe a data de envio.', 'Campo obrigatório', 'warning'); return; }
             const rows = [...document.querySelectorAll('#osItemsBox .osrow')];
             const items = [];
@@ -3966,6 +3985,65 @@
             }
         }
 
+        // ===== BUSCA DE PRODUTO COM FOTO =====
+        // Liga a um campo de texto: digitando, abre uma lista com foto, nome, SKU e estoque dos produtos do e-commerce.
+        const ppNorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const ppProducts = () => inventory.filter(i => (i.type || 'ecommerce') === 'ecommerce');
+        const ppStock = (it) => { const q = it.quantity || 0; const cls = q === 0 ? 'pp-out' : q <= thrOf(it) ? 'pp-low' : 'pp-ok'; return '<span class="pp-stock ' + cls + '">Estoque: ' + q + '</span>'; };
+        const ppImg = (it) => it && it.image ? '<img class="pp-img" src="' + qrEsc(it.image) + '" alt="">' : '<div class="pp-img pp-noimg">sem foto</div>';
+        window.ppCard = (it) => it ? '<div class="pp-card">' + ppImg(it) + '<div class="min-w-0"><div class="pp-name">' + qrEsc(it.name || 'Sem nome') + '</div><div class="pp-meta">' + (it.sku ? '<span class="pp-sku">' + qrEsc(it.sku) + '</span>' : '') + ppStock(it) + (it.category ? '<span>' + qrEsc(it.category) + '</span>' : '') + '</div></div></div>' : '';
+        let ppDrop = null, ppActive = null;
+        function ppClose() { if (ppDrop) ppDrop.remove(); ppDrop = null; ppActive = null; }
+        function ppPlace() {
+            if (!ppDrop || !ppActive) return;
+            const r = ppActive.input.getBoundingClientRect();
+            if (!r.width) { ppClose(); return; }
+            const below = window.innerHeight - r.bottom, w = Math.max(r.width, 300);
+            ppDrop.style.width = w + 'px';
+            ppDrop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+            if (below < 220 && r.top > below) { ppDrop.style.top = ''; ppDrop.style.bottom = (window.innerHeight - r.top + 4) + 'px'; ppDrop.style.maxHeight = Math.min(320, r.top - 12) + 'px'; }
+            else { ppDrop.style.bottom = ''; ppDrop.style.top = (r.bottom + 4) + 'px'; ppDrop.style.maxHeight = Math.min(320, below - 12) + 'px'; }
+        }
+        function ppRender() {
+            if (!ppActive) return;
+            const q = ppNorm(ppActive.input.value).trim();
+            const words = q.split(/\s+/).filter(Boolean);
+            let list = ppProducts().filter(it => { const hay = ppNorm((it.name || '') + ' ' + (it.sku || '') + ' ' + (it.category || '')); return words.every(w => hay.includes(w)); });
+            list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+            ppActive.list = list.slice(0, 60); ppActive.idx = Math.min(ppActive.idx, ppActive.list.length - 1);
+            if (!ppDrop) { ppDrop = document.createElement('div'); ppDrop.className = 'pp-drop'; ppDrop.addEventListener('mousedown', e => e.preventDefault()); document.body.appendChild(ppDrop); }
+            ppDrop.innerHTML = ppActive.list.length
+                ? ppActive.list.map((it, k) => '<div class="pp-row' + (k === ppActive.idx ? ' pp-on' : '') + '" data-k="' + k + '">' + ppImg(it) + '<div class="min-w-0"><div class="pp-name">' + qrEsc(it.name || 'Sem nome') + '</div><div class="pp-meta">' + (it.sku ? '<span class="pp-sku">' + qrEsc(it.sku) + '</span>' : '') + ppStock(it) + (it.category ? '<span>' + qrEsc(it.category) + '</span>' : '') + '</div></div></div>').join('')
+                : '<div class="pp-empty">Nenhum produto encontrado' + (q ? ' para "' + qrEsc(ppActive.input.value.trim()) + '"' : '') + '.</div>';
+            ppDrop.querySelectorAll('.pp-row').forEach(row => row.addEventListener('click', () => ppChoose(+row.dataset.k)));
+            ppPlace();
+            const on = ppDrop.querySelector('.pp-on'); if (on) on.scrollIntoView({ block: 'nearest' });
+        }
+        function ppChoose(k) {
+            const a = ppActive; if (!a) return; const it = a.list[k]; if (!it) return;
+            a.input.value = it.name || '';
+            ppClose();
+            a.onPick(it);
+        }
+        window.attachProductPicker = function(input, onPick) {
+            if (!input || input.dataset.pp) return; input.dataset.pp = '1';
+            input.setAttribute('autocomplete', 'off'); input.removeAttribute('list');
+            const open = () => { if (ppActive && ppActive.input !== input) ppClose(); ppActive = ppActive || { input, onPick, idx: 0, list: [] }; ppRender(); };
+            input.addEventListener('focus', open);
+            input.addEventListener('click', open);
+            input.addEventListener('input', () => { open(); ppActive.idx = 0; ppRender(); });
+            input.addEventListener('keydown', (e) => {
+                if (!ppActive || ppActive.input !== input) { if (e.key === 'ArrowDown') open(); return; }
+                if (e.key === 'ArrowDown') { e.preventDefault(); ppActive.idx = Math.min(ppActive.idx + 1, ppActive.list.length - 1); ppRender(); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); ppActive.idx = Math.max(ppActive.idx - 1, 0); ppRender(); }
+                else if (e.key === 'Enter') { if (ppActive.list.length) { e.preventDefault(); ppChoose(Math.max(0, ppActive.idx)); } }
+                else if (e.key === 'Escape') { ppClose(); }
+            });
+            input.addEventListener('blur', () => setTimeout(() => { if (ppActive && ppActive.input === input) ppClose(); }, 120));
+        };
+        window.addEventListener('resize', ppPlace);
+        document.addEventListener('scroll', ppPlace, true);
+
         window.renderPedidosView = function() {
             const select = document.getElementById('pedidoProductId');
             const previewBox = document.getElementById('pedidoImagePreview');
@@ -4047,7 +4125,23 @@
                 else if (previewBox) previewBox.classList.add('hidden');
                 window.updateSuggestHint(pItem ? pItem.id : null);
                 window.updateDupHint(pItem ? pItem.id : null);
+                const s = document.getElementById('pedidoProductSearch');
+                if (s && pItem) s.value = pItem.name || '';
             });
+            // Busca com foto: escolher na lista preenche o produto da solicitação
+            const pSearch = document.getElementById('pedidoProductSearch');
+            if (pSearch) {
+                window.attachProductPicker(pSearch, (it) => {
+                    pedidoSelectEl.value = String(it.id);
+                    pedidoSelectEl.dispatchEvent(new Event('change'));
+                    const q = document.getElementById('pedidoQuantity'); if (q) q.focus();
+                });
+                // digitou outra coisa depois de escolher: desmarca o produto
+                pSearch.addEventListener('input', () => {
+                    const cur = inventory.find(i => String(i.id) === pedidoSelectEl.value);
+                    if (pedidoSelectEl.value && (!cur || (cur.name || '') !== pSearch.value)) { pedidoSelectEl.value = ''; pedidoSelectEl.dispatchEvent(new Event('change')); }
+                });
+            }
         }
 
         const pedidoForm = document.getElementById('pedidoForm');
@@ -4063,7 +4157,7 @@
                     const quantity = parseInt(document.getElementById('pedidoQuantity').value);
                     const notes = document.getElementById('pedidoNotes').value;
                     const item = inventory.find(i => i.id === productId);
-                    if (!item) throw new Error("Produto não encontrado no catálogo.");
+                    if (!item) throw new Error("Escolha o produto na lista da busca (digite o nome e clique nele).");
                     const dups = activePedidosOf(item.id);
                     if (dups.length) {
                         const okDup = await showCustomConfirm('Já existe pedido em andamento de <b>' + qrEsc(item.name || 'este produto') + '</b> (' + dups.map(p => p.quantity + ' un. ' + (p.status === 'producao' ? 'imprimindo' : 'pendente')).join(', ') + ').<br><br>Quer enviar um novo pedido mesmo assim?', 'Pedido já em andamento', 'info', 'Enviar mesmo assim');
