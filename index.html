@@ -1226,7 +1226,7 @@
                                     </div>
                                 </form>
                                 <div id="usersList" class="mt-5 divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden"></div>
-                                <p class="mt-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3"><b class="text-slate-700">Só entra quem está nesta lista.</b> Não existe mais senha geral: cada pessoa usa o próprio nome e a própria senha. Mantenha pelo menos um administrador.</p>
+                                <p class="mt-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3"><b class="text-slate-700">Só entra quem está nesta lista.</b> Cada pessoa usa o próprio nome e a própria senha, e o banco de dados só abre para usuários liberados. Mantenha pelo menos um administrador.</p>
                             </div>
                         </div>
 
@@ -1690,8 +1690,8 @@
          =================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, query, where, onSnapshot, doc, setDoc, updateDoc, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getAuth, initializeAuth, inMemoryPersistence, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, query, where, onSnapshot, doc, getDoc, getDocs, writeBatch, setDoc, updateDoc, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.showCustomAlert = function(message, title = "Aviso", type = "info") {
             const modal = document.getElementById('customAlertModal');
@@ -1843,93 +1843,185 @@
         }
         const roleOf = (u) => (u && u.role === 'admin') ? 'admin' : (u && u.role === 'impressor') ? 'impressor' : 'colab';
         const roleLabel = (r) => r === 'admin' ? 'Administrador' : r === 'impressor' ? 'Arte-final' : 'Colaborador';
-        async function amvSig(name, role, hash) {
-            const code = (role === true || role === 'admin') ? 'a' : role === 'impressor' ? 'i' : 'c';
-            return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name + '|' + code + '|' + hash)));
-        }
-        window.amvVerifyAdmin = async function(pwd) {
-            const u = amvCurrent && findUser(amvCurrent.name);
-            return !!(u && u.role === 'admin' && (await amvHash(pwd, u.salt)) === u.hash);
+        // ===== LOGIN SEGURO (Firebase Authentication) =====
+        // Cada pessoa tem uma conta própria no Firebase. As regras do banco só liberam os dados para quem
+        // tem um perfil ATIVO em "members". O e-mail da conta é interno (nunca recebe mensagens):
+        // a pessoa continua entrando só com o nome e a senha.
+        const AMV_MAIL_DOMAIN = 'usuarios.a-estoque.app';
+        const authPwd = (p) => 'amv#' + p;   // o Firebase exige 6+ caracteres; o sistema aceita senhas de 4+
+        const slugOf = (n) => nameKey(n).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'usuario';
+        const newEmail = () => 'u-' + hex(crypto.getRandomValues(new Uint8Array(8))) + '@' + AMV_MAIL_DOMAIN;
+        const DATA = ['artifacts', appId, 'public', 'data'];
+        const memberDoc = (uid) => doc(db, ...DATA, 'members', String(uid));
+        const membersCol = () => collection(db, ...DATA, 'members');
+        const loginDoc = (name) => doc(db, ...DATA, 'logins', slugOf(name));
+        const ownerDoc = () => doc(db, ...DATA, 'meta', 'owner');
+        const legacyCol = () => collection(db, ...DATA, 'users');
+        const legacyDoc = (id) => doc(db, ...DATA, 'users', String(id));
+        const BAD_LOGIN = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials', 'auth/invalid-email'];
+        const authMsg = (e) => {
+            const c = (e && e.code) || '';
+            if (c === 'auth/network-request-failed' || c === 'unavailable') return 'Sem conexão com a internet. Verifique e tente de novo.';
+            if (c === 'auth/too-many-requests') return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+            if (c === 'auth/operation-not-allowed') return 'O login por e-mail e senha ainda não foi ativado no Firebase (Authentication → Sign-in method → E-mail/senha).';
+            if (c === 'auth/requires-recent-login') return 'Por segurança, saia e entre de novo antes de trocar a sua própria senha.';
+            if (c === 'permission-denied') return 'O banco de dados recusou a ação. Confira se as regras novas do Firestore foram publicadas.';
+            return (e && e.message) || 'Não foi possível concluir agora.';
         };
-        const nameKey = (n) => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 
-        // ===== USUÁRIOS (criados nas Configurações) =====
-        let usersList = [], usersLoaded = false, amvCurrent = null;
-        let usersReadyResolve; const usersReady = new Promise(r => { usersReadyResolve = r; });
-        const waitUsers = (ms) => Promise.race([usersReady, new Promise(r => setTimeout(r, ms))]);
-        const findUser = (name) => usersList.find(u => u.nameKey === nameKey(name));
-
-        function amvOnUsersChanged() {
-            usersLoaded = true; usersReadyResolve();
-            renderUsers();
-            amvValidateCurrent();
+        // Conta nova criada numa conexão separada, para o administrador não ser desconectado
+        let creatorAuth = null;
+        const getCreatorAuth = () => creatorAuth || (creatorAuth = initializeAuth(initializeApp(firebaseConfig, 'criar-contas'), { persistence: inMemoryPersistence }));
+        async function createAccount(pwd) {
+            const a = getCreatorAuth();
+            const email = newEmail();
+            const cred = await createUserWithEmailAndPassword(a, email, authPwd(pwd));
+            const uid = cred.user.uid;
+            try { await signOut(a); } catch (e) {}
+            return { uid, email };
         }
-        // Se quem está logado foi removido, trocou de senha ou de perfil: pede para entrar de novo
-        function amvValidateCurrent() {
-            if (amvCurrent && usersLoaded && usersList.length) {
-                const u = findUser(amvCurrent.name);
-                const expected = u ? u.hash : null;
-                if (!expected || expected !== amvCurrent.hash || (u && roleOf(u) !== amvCurrent.role)) {
-                    try { localStorage.removeItem('amv_session'); } catch (e) {}
-                    amvCurrent = null;
-                    showCustomAlert('Seu acesso foi alterado por um administrador. Entre novamente.', 'Sessão encerrada', 'warning');
-                    setTimeout(() => location.reload(), 1800);
-                }
+
+        // usersList = perfis (members); legacyList = lista antiga com senhas em hash (até o admin apagar)
+        let usersList = [], legacyList = [], amvCurrent = null;
+        let unsubMembers = null, unsubLegacy = null, unsubMe = null;
+        const findUser = (name) => usersList.find(u => u.nameKey === nameKey(name));
+        const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        window.amvVerifyAdmin = async function(pwd) {
+            if (!isAdmin || !auth.currentUser || !amvCurrent) return false;
+            try { await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(amvCurrent.email, authPwd(pwd))); return true; }
+            catch (e) { return false; }
+        };
+
+        // ===== SESSÃO =====
+        let uiShown = false, listenersOn = false, leaving = false, shownRole = null;
+        function showApp(name, role) {
+            isAdmin = (role === 'admin'); isPrinter = (role === 'impressor'); isSettingsUnlocked = isAdmin;
+            if (!uiShown) { uiShown = true; shownRole = role; completeLogin(name, roleLabel(role)); return; }
+            if (role !== shownRole) {
+                // a tela abriu com o perfil guardado no aparelho e a nuvem trouxe outro: ajusta
+                shownRole = role;
+                document.getElementById('sidebarUserRole').textContent = roleLabel(role);
+                applyRoleRestrictions();
             }
         }
-        window.__amvOnUsersChanged = amvOnUsersChanged;
-        window.__amvSetUsers = (arr) => { usersList = arr; amvOnUsersChanged(); };
+        async function endSession(msg, title) {
+            if (leaving) return;
+            leaving = true;
+            try { localStorage.removeItem('amv_session'); } catch (e) {}
+            try { await signOut(auth); } catch (e) {}
+            if (msg) { showCustomAlert(msg, title || 'Sessão encerrada', 'warning'); setTimeout(() => location.reload(), 2200); }
+            else location.reload();
+        }
+        // Abre o sistema para quem tem perfil ativo; devolve o motivo quando não tem
+        async function startSession(user) {
+            const snap = await getDoc(memberDoc(user.uid));
+            const m = snap.exists() ? snap.data() : null;
+            if (!m) return { ok: false, why: 'missing' };
+            if (m.active !== true) return { ok: false, why: 'pending' };
+            const role = roleOf(m);
+            amvCurrent = { uid: user.uid, name: m.name, role: role, email: user.email };
+            try { localStorage.setItem('amv_session', JSON.stringify({ name: m.name, role: role })); } catch (e) {}
+            showApp(m.name, role);
+            goLive(user.uid);
+            return { ok: true };
+        }
+        // Liga os dados ao vivo e fica de olho no próprio perfil
+        function goLive(uid) {
+            if (listenersOn) return;
+            listenersOn = true;
+            setupDatabaseListeners();
+            if (unsubMe) unsubMe();
+            unsubMe = onSnapshot(memberDoc(uid), (s) => {
+                const m = s.exists() ? s.data() : null;
+                if (!m || m.active !== true) { endSession('Seu acesso foi removido ou bloqueado por um administrador.'); return; }
+                if (amvCurrent && roleOf(m) !== amvCurrent.role) endSession('Seu perfil foi alterado por um administrador. Entre novamente.');
+            }, (err) => console.error('Erro ao ler o próprio perfil:', err));
+        }
+
+        // ===== USUÁRIOS (criados nas Configurações) =====
+        function startUsersListener() {
+            if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+            if (unsubLegacy) { unsubLegacy(); unsubLegacy = null; }
+            if (!isAdmin) return;
+            unsubMembers = onSnapshot(membersCol(), (s) => { usersList = s.docs.map(d => d.data()); renderUsers(); }, (e) => console.error('Erro ao ler usuários:', e));
+            unsubLegacy = onSnapshot(legacyCol(), (s) => { legacyList = s.docs.map(d => d.data()); renderUsers(); }, (e) => console.error('Erro ao ler a lista antiga:', e));
+        }
 
         function renderUsers() {
             const box = document.getElementById('usersList'); if (!box) return;
-            const badge = document.getElementById('usersCountBadge'); if (badge) badge.textContent = usersList.length;
-            if (!usersList.length) { box.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 font-medium">Nenhum usuário criado ainda. Hoje todos entram com a senha geral.</div>'; return; }
-            const esc = (t) => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-            box.innerHTML = [...usersList].sort((x, y) => x.name.localeCompare(y.name)).map(u => `
-                <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-white">
-                    <div class="w-8 h-8 rounded-full bg-violet-50 text-violet-700 border border-violet-100 flex items-center justify-center text-xs font-bold shrink-0">${esc(u.name.charAt(0).toUpperCase())}</div>
+            const active = usersList.filter(u => u.active === true);
+            const pending = usersList.filter(u => u.active !== true);
+            const badge = document.getElementById('usersCountBadge'); if (badge) badge.textContent = active.length;
+            const pendingHtml = pending.map(u => `
+                <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-amber-50/60">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center text-xs font-bold shrink-0">${esc(String(u.name || '?').charAt(0).toUpperCase())}</div>
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-bold text-slate-900 truncate">${esc(u.name)}</div>
+                        <div class="text-[11px] font-semibold text-amber-700">Aguardando liberação · pediu acesso como ${roleLabel(roleOf(u))}</div>
+                    </div>
+                    <button onclick="window.approveUser('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Liberar</button>
+                    <button onclick="window.deleteUser('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg">Recusar</button>
+                </div>`).join('');
+            const activeHtml = [...active].sort((x, y) => String(x.name).localeCompare(String(y.name))).map(u => `
+                <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-white">
+                    <div class="w-8 h-8 rounded-full bg-violet-50 text-violet-700 border border-violet-100 flex items-center justify-center text-xs font-bold shrink-0">${esc(String(u.name || '?').charAt(0).toUpperCase())}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold text-slate-900 truncate">${esc(u.name)}${amvCurrent && u.uid === amvCurrent.uid ? ' <span class="text-[10px] font-semibold text-slate-400">(você)</span>' : ''}</div>
                         <div class="text-[11px] font-semibold ${roleOf(u) === 'admin' ? 'text-indigo-600' : roleOf(u) === 'impressor' ? 'text-sky-600' : 'text-slate-500'}">${roleLabel(roleOf(u))}</div>
                     </div>
-                    <button onclick="window.openUserPwdModal(${u.id})" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Trocar senha</button>
-                    <select onchange="window.setUserRole(${u.id}, this.value)" class="px-2 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg" title="Perfil do usuário">
+                    <button onclick="window.openUserPwdModal('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Trocar senha</button>
+                    <select onchange="window.setUserRole('${esc(u.uid)}', this.value)" class="px-2 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg" title="Perfil do usuário">
                         <option value="colab" ${roleOf(u) === 'colab' ? 'selected' : ''}>Colaborador</option>
                         <option value="impressor" ${roleOf(u) === 'impressor' ? 'selected' : ''}>Arte-final</option>
                         <option value="admin" ${roleOf(u) === 'admin' ? 'selected' : ''}>Administrador</option>
                     </select>
-                    <button onclick="window.deleteUser(${u.id})" class="p-1.5 text-rose-500 hover:text-white hover:bg-rose-600 rounded-lg bg-rose-50/50 border border-rose-200" title="Excluir usuário"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="window.deleteUser('${esc(u.uid)}')" class="p-1.5 text-rose-500 hover:text-white hover:bg-rose-600 rounded-lg bg-rose-50/50 border border-rose-200" title="Excluir usuário"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>`).join('');
+            // Quem ainda está só na lista antiga (não entrou desde a troca para o login seguro)
+            const waiting = legacyList.filter(l => !usersList.some(u => u.nameKey === l.nameKey));
+            const legacyHtml = legacyList.length ? `
+                <div class="px-3.5 py-3 bg-slate-50 text-xs text-slate-600">
+                    <div class="font-semibold text-slate-800 mb-1">Senhas do login antigo</div>
+                    ${waiting.length
+                        ? `Ainda não entraram no login novo: <b>${waiting.map(l => esc(l.name)).join(', ')}</b>. Quando cada um entrar com o nome e a senha de sempre, aparece aqui para você liberar.`
+                        : 'Todos já passaram para o login novo.'}
+                    As senhas antigas ficam guardadas no banco até você apagá-las.
+                    <button onclick="window.deleteLegacyUsers()" class="mt-2 block px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg">Apagar senhas antigas</button>
+                </div>` : '';
+            box.innerHTML = (pendingHtml + activeHtml) || '<div class="p-4 text-center text-xs text-slate-400 font-medium">Nenhum usuário ainda.</div>';
+            box.innerHTML += legacyHtml;
             lucide.createIcons();
         }
 
-        const userDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'users', String(id));
         const requireAdmin = () => { if (!isAdmin) { showCustomAlert('Apenas administradores podem gerenciar usuários.', 'Acesso Negado', 'error'); return false; } return true; };
+        const isMe = (uid) => !!(amvCurrent && uid === amvCurrent.uid);
 
         window.createUser = async function() {
             if (!requireAdmin()) return;
-            if (!currentUser) { showCustomAlert('Sem conexão com a nuvem.', 'Sem Conexão', 'error'); return; }
             const name = document.getElementById('newUserName').value.trim();
             const pwd = document.getElementById('newUserPwd').value;
             const rv = document.getElementById('newUserRole').value;
             const role = rv === 'admin' ? 'admin' : rv === 'impressor' ? 'impressor' : 'colab';
             if (!name || pwd.length < 4) { showCustomAlert('Informe o nome e uma senha com pelo menos 4 caracteres.', 'Atenção', 'warning'); return; }
-            if (findUser(name)) { showCustomAlert('Já existe um usuário com esse nome.', 'Nome em uso', 'warning'); return; }
             const btn = document.getElementById('createUserBtn'); btn.disabled = true;
             try {
-                const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-                const user = { id: Date.now(), name: name, nameKey: nameKey(name), role: role, salt: salt, hash: await amvHash(pwd, salt), createdAt: new Date().toISOString() };
-                await setDoc(userDoc(user.id), user);
+                if (findUser(name) || (await getDoc(loginDoc(name))).exists()) { showCustomAlert('Já existe um usuário com esse nome.', 'Nome em uso', 'warning'); return; }
+                const acc = await createAccount(pwd);
+                const b = writeBatch(db);
+                b.set(memberDoc(acc.uid), { uid: acc.uid, name: name, nameKey: nameKey(name), role: role, active: true, email: acc.email, createdAt: new Date().toISOString(), createdBy: amvCurrent ? amvCurrent.name : '' });
+                b.set(loginDoc(name), { uid: acc.uid, email: acc.email, name: name });
+                await b.commit();
                 document.getElementById('newUserName').value = ''; document.getElementById('newUserPwd').value = '';
-                showCustomAlert('Usuário "' + name + '" criado. Ele entra com esse nome e a senha que você definiu.', 'Usuário criado', 'success');
-            } catch (e) { showCustomAlert('Erro ao criar usuário:<br>' + e.message, 'Erro', 'error'); }
+                showCustomAlert('Usuário "' + esc(name) + '" criado. Ele entra com esse nome e a senha que você definiu.', 'Usuário criado', 'success');
+            } catch (e) { showCustomAlert('Erro ao criar usuário:<br>' + esc(authMsg(e)), 'Erro', 'error'); }
             finally { btn.disabled = false; }
         };
 
         let pwdEditId = null;
-        window.openUserPwdModal = function(id) {
-            const u = usersList.find(x => x.id === id); if (!u) return;
-            pwdEditId = id;
+        window.openUserPwdModal = function(uid) {
+            const u = usersList.find(x => x.uid === uid); if (!u) return;
+            pwdEditId = uid;
             document.getElementById('userPwdModalName').textContent = u.name;
             document.getElementById('userPwdModalInput').value = '';
             document.getElementById('userPwdModal').classList.remove('hidden');
@@ -1938,68 +2030,131 @@
         window.closeUserPwdModal = function() { document.getElementById('userPwdModal').classList.add('hidden'); pwdEditId = null; };
         window.saveUserPassword = async function() {
             if (!requireAdmin()) return;
-            const u = usersList.find(x => x.id === pwdEditId); if (!u) return;
+            const u = usersList.find(x => x.uid === pwdEditId); if (!u) return;
             const pwd = document.getElementById('userPwdModalInput').value;
             if (pwd.length < 4) { showCustomAlert('A senha precisa ter pelo menos 4 caracteres.', 'Atenção', 'warning'); return; }
             try {
-                const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-                await setDoc(userDoc(u.id), { ...u, salt: salt, hash: await amvHash(pwd, salt) });
+                if (isMe(u.uid)) {
+                    await updatePassword(auth.currentUser, authPwd(pwd));
+                } else {
+                    // Sem servidor não dá para trocar a senha da conta de outra pessoa:
+                    // cria uma conta nova com a senha nova e o mesmo nome/perfil, e desliga a antiga.
+                    const acc = await createAccount(pwd);
+                    const b = writeBatch(db);
+                    b.set(memberDoc(acc.uid), { ...u, uid: acc.uid, email: acc.email, active: true, passwordChangedAt: new Date().toISOString() });
+                    b.set(loginDoc(u.name), { uid: acc.uid, email: acc.email, name: u.name });
+                    b.delete(memberDoc(u.uid));
+                    await b.commit();
+                }
                 window.closeUserPwdModal();
-                showCustomAlert('Senha de ' + u.name + ' atualizada.', 'Senha trocada', 'success');
-            } catch (e) { showCustomAlert('Erro ao trocar senha:<br>' + e.message, 'Erro', 'error'); }
+                showCustomAlert('Senha de ' + esc(u.name) + ' atualizada.', 'Senha trocada', 'success');
+            } catch (e) { showCustomAlert('Erro ao trocar senha:<br>' + esc(authMsg(e)), 'Erro', 'error'); }
         };
-        window.setUserRole = async function(id, next) {
+        window.setUserRole = async function(uid, next) {
             if (!requireAdmin()) return;
-            const u = usersList.find(x => x.id === id); if (!u) return;
+            const u = usersList.find(x => x.uid === uid); if (!u) return;
             if (!['colab', 'impressor', 'admin'].includes(next)) return;
-            if (nameKey(u.name) === nameKey(amvCurrent && amvCurrent.name) && next !== 'admin') { showCustomAlert('Você não pode tirar o próprio acesso de administrador.', 'Atenção', 'warning'); renderUsers(); return; }
-            try { await setDoc(userDoc(u.id), { ...u, role: next }); } catch (e) { showCustomAlert('Erro:<br>' + e.message, 'Erro', 'error'); }
+            if (isMe(uid) && next !== 'admin') { showCustomAlert('Você não pode tirar o próprio acesso de administrador.', 'Atenção', 'warning'); renderUsers(); return; }
+            try { await updateDoc(memberDoc(uid), { role: next }); } catch (e) { showCustomAlert('Erro:<br>' + esc(authMsg(e)), 'Erro', 'error'); renderUsers(); }
         };
-        window.deleteUser = async function(id) {
+        window.approveUser = async function(uid) {
             if (!requireAdmin()) return;
-            const u = usersList.find(x => x.id === id); if (!u) return;
-            if (nameKey(u.name) === nameKey(amvCurrent && amvCurrent.name)) { showCustomAlert('Você não pode excluir o próprio usuário enquanto está logado com ele.', 'Atenção', 'warning'); return; }
-            if (await showCustomConfirm('Excluir o usuário <b>' + u.name + '</b>? Ele perde o acesso na hora.', 'Excluir usuário', 'danger', 'Sim, excluir')) {
-                try { await deleteDoc(userDoc(u.id)); } catch (e) { showCustomAlert('Erro:<br>' + e.message, 'Erro', 'error'); }
+            const u = usersList.find(x => x.uid === uid); if (!u) return;
+            if (await showCustomConfirm('Liberar o acesso de <b>' + esc(u.name) + '</b> como <b>' + roleLabel(roleOf(u)) + '</b>?', 'Liberar acesso', 'info', 'Sim, liberar')) {
+                try { await updateDoc(memberDoc(uid), { active: true, approvedBy: amvCurrent ? amvCurrent.name : '', approvedAt: new Date().toISOString() }); }
+                catch (e) { showCustomAlert('Erro:<br>' + esc(authMsg(e)), 'Erro', 'error'); }
             }
         };
+        window.deleteUser = async function(uid) {
+            if (!requireAdmin()) return;
+            const u = usersList.find(x => x.uid === uid); if (!u) return;
+            if (isMe(uid)) { showCustomAlert('Você não pode excluir o próprio usuário enquanto está logado com ele.', 'Atenção', 'warning'); return; }
+            const pend = u.active !== true;
+            if (await showCustomConfirm((pend ? 'Recusar o pedido de acesso de <b>' : 'Excluir o usuário <b>') + esc(u.name) + '</b>?' + (pend ? '' : ' Ele perde o acesso na hora.'), pend ? 'Recusar acesso' : 'Excluir usuário', 'danger', pend ? 'Sim, recusar' : 'Sim, excluir')) {
+                try {
+                    const b = writeBatch(db);
+                    b.delete(memberDoc(uid));
+                    const lg = await getDoc(loginDoc(u.name));
+                    if (lg.exists() && lg.data().uid === uid) b.delete(loginDoc(u.name));
+                    await b.commit();
+                } catch (e) { showCustomAlert('Erro:<br>' + esc(authMsg(e)), 'Erro', 'error'); }
+            }
+        };
+        window.deleteLegacyUsers = async function() {
+            if (!requireAdmin()) return;
+            const waiting = legacyList.filter(l => !usersList.some(u => u.nameKey === l.nameKey));
+            const warn = waiting.length ? '<br><br><b>Atenção:</b> ' + waiting.map(l => esc(l.name)).join(', ') + ' ainda não entrou no login novo. Depois de apagar, você vai precisar criar esses usuários de novo.' : '';
+            if (await showCustomConfirm('Apagar do banco as senhas do login antigo? Isso não afeta quem já está no login novo.' + warn, 'Apagar senhas antigas', 'danger', 'Sim, apagar')) {
+                try { for (const l of legacyList) await deleteDoc(legacyDoc(l.id)); showCustomAlert('Senhas antigas apagadas.', 'Pronto', 'success'); }
+                catch (e) { showCustomAlert('Erro:<br>' + esc(authMsg(e)), 'Erro', 'error'); }
+            }
+        };
+
+        // ===== ENTRAR =====
+        // Primeiro acesso de alguém no login seguro: confere a senha do login antigo (se houver),
+        // cria a conta da pessoa e um perfil. O primeiro administrador entra direto; os demais
+        // ficam aguardando um administrador liberar.
+        async function firstAccess(name, pwd) {
+            const owner = await getDoc(ownerDoc());
+            const needOwner = !owner.exists();
+            let legacy = [];
+            try {
+                if (!auth.currentUser) await signInAnonymously(auth);
+                legacy = (await getDocs(legacyCol())).docs.map(d => d.data());
+            } catch (e) { console.warn('Lista antiga indisponível:', e); legacy = []; }
+            const old = legacy.find(u => u.nameKey === nameKey(name));
+            if (old && (await amvHash(pwd, old.salt)) !== old.hash) return { bad: true };
+            let becomeOwner = false;
+            if (needOwner) becomeOwner = old ? roleOf(old) === 'admin' : legacy.length === 0;
+            if (!old && !becomeOwner) return { bad: true };
+            const cred = await createUserWithEmailAndPassword(auth, newEmail(), authPwd(pwd));
+            const user = cred.user;
+            const shown = old ? old.name : name;
+            try {
+                const b = writeBatch(db);
+                b.set(memberDoc(user.uid), { uid: user.uid, name: shown, nameKey: nameKey(shown), role: becomeOwner ? 'admin' : roleOf(old), active: becomeOwner, email: user.email, createdAt: new Date().toISOString(), migratedFrom: old ? String(old.id) : null });
+                b.set(loginDoc(shown), { uid: user.uid, email: user.email, name: shown });
+                if (becomeOwner) b.set(ownerDoc(), { uid: user.uid, at: new Date().toISOString() });
+                await b.commit();
+            } catch (e) {
+                try { await user.delete(); } catch (e2) {}
+                throw e;
+            }
+            return { user };
+        }
+
         let loginBusy = false;
         window.submitLogin = async function() {
             if (loginBusy) return;
             const nameInput = document.getElementById('loginName').value.trim();
             const pwdInput = document.getElementById('loginPassword').value;
             if (!nameInput) { showCustomAlert("Por favor, digite seu nome para continuar.", "Atenção", "warning"); return; }
+            if (pwdInput.length < 4) { showCustomAlert("A senha tem pelo menos 4 caracteres.", "Atenção", "warning"); return; }
             loginBusy = true;
             const btn = document.getElementById('loginBtn');
+            const btnTxt = btn.textContent; btn.disabled = true; btn.textContent = 'Entrando...';
+            const wrong = () => showCustomAlert("O nome ou a senha estão incorretos. Tente novamente.", "Acesso Negado", "error");
             try {
-                await waitUsers(4000);
-                const user = findUser(nameInput);
-                let role = null, usedHash = null;
-                if (!usersLoaded) { showCustomAlert("Sem conexão com a nuvem. Verifique a internet e tente de novo.", "Sem Conexão", "error"); return; }
-                if (!user && usersList.length === 0) {
-                    // Primeiro acesso: ainda não existe nenhum usuário, então este vira o administrador
-                    if (pwdInput.length < 4) { showCustomAlert("Primeiro acesso: escolha uma senha com pelo menos 4 caracteres. Ela será a senha do administrador.", "Primeiro acesso", "warning"); return; }
-                    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-                    const first = { id: Date.now(), name: nameInput, nameKey: nameKey(nameInput), role: 'admin', salt: salt, hash: await amvHash(pwdInput, salt), createdAt: new Date().toISOString() };
-                    await setDoc(userDoc(first.id), first);
-                    usersList = [first];
-                    role = 'admin'; usedHash = first.hash;
-                } else if (user) {
-                    const h = await amvHash(pwdInput, user.salt);
-                    if (h === user.hash) { role = roleOf(user); usedHash = user.hash; }
+                let user = null;
+                const lg = await getDoc(loginDoc(nameInput));
+                if (lg.exists()) {
+                    try { user = (await signInWithEmailAndPassword(auth, lg.data().email, authPwd(pwdInput))).user; }
+                    catch (e) { if (BAD_LOGIN.includes(e.code)) { wrong(); return; } throw e; }
+                } else {
+                    const r = await firstAccess(nameInput, pwdInput);
+                    if (r.bad) { try { if (auth.currentUser && auth.currentUser.isAnonymous) await signOut(auth); } catch (e) {} wrong(); return; }
+                    user = r.user;
                 }
-                if (!role) { showCustomAlert("O nome ou a senha estão incorretos. Tente novamente.", "Acesso Negado", "error"); return; }
-                isAdmin = (role === 'admin');
-                isPrinter = (role === 'impressor');
-                isSettingsUnlocked = isAdmin;
-                amvCurrent = { name: nameInput, admin: isAdmin, role: role, hash: usedHash };
-                const shownName = (findUser(nameInput) || { name: nameInput }).name;
-                const sig = await amvSig(shownName, role, usedHash);
-                try { localStorage.setItem('amv_session', JSON.stringify({ name: shownName, admin: isAdmin, role: role, sig: sig, u: { role: role, hash: usedHash } })); } catch (e) {}
-                completeLogin(shownName, roleLabel(role));
+                currentUser = user;
+                const s = await startSession(user);
+                if (!s.ok) {
+                    try { await signOut(auth); } catch (e) {}
+                    if (s.why === 'pending') showCustomAlert('Seu acesso ao login novo foi registrado e está <b>aguardando liberação</b>. Peça para um administrador liberar em Configurações → Usuários e Senhas.', 'Aguardando liberação', 'info');
+                    else showCustomAlert('Este usuário não tem acesso ao sistema. Fale com um administrador.', 'Acesso Negado', 'error');
+                }
             } catch (err) {
-                showCustomAlert(err.message || 'Não foi possível entrar agora.', "Erro", "error");
-            } finally { loginBusy = false; }
+                showCustomAlert(esc(authMsg(err)), "Erro", "error");
+            } finally { loginBusy = false; btn.disabled = false; btn.textContent = btnTxt; }
         };
 
 
@@ -2158,7 +2313,6 @@
             document.getElementById('sidebarUserRole').textContent = role;
             applyRoleRestrictions();
             maybeShowNotifInvite();
-            initAuth();
         }
 
 
@@ -2190,8 +2344,7 @@
 
         window.logout = async function() {
             if(await showCustomConfirm("Deseja encerrar sua sessão e sair do sistema?", "Encerrar Sessão", "warning", "Sair do Sistema")) {
-                try { localStorage.removeItem('amv_session'); } catch (e) {}
-                location.reload(); 
+                endSession();
             }
         };
 
@@ -2209,33 +2362,31 @@
             }
         };
 
-        let authStarted = false;
-        const initAuth = async () => {
-            if (authStarted) return;
-            authStarted = true;
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (error) {
-                console.error("Erro na Autenticação:", error);
-                cloudStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-500"></i> <span class="text-rose-600">Erro Login</span>`;
-                lucide.createIcons();
+        // A conexão com a nuvem só abre os dados depois que o perfil da pessoa é conferido (startSession)
+        onAuthStateChanged(auth, async (user) => {
+            if (loginBusy) return;   // durante o "Entrar", o submitLogin cuida de tudo
+            const real = user && !user.isAnonymous ? user : null;
+            currentUser = real;
+            if (!real) {
+                // Sem conta logada: volta para a tela de login
+                if (user && user.isAnonymous) { try { await signOut(auth); } catch (e) {} }
+                if (uiShown) { endSession(); return; }
+                try { localStorage.removeItem('amv_session'); } catch (e) {}
+                document.documentElement.classList.remove('has-session');
+                return;
             }
-        };
-
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-                cloudStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> <span class="text-emerald-700">Nuvem Ativa</span>`;
-                setupDatabaseListeners();
+            cloudStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> <span class="text-emerald-700">Nuvem Ativa</span>`;
+            if (listenersOn) return;
+            try {
+                const s = await startSession(real);
+                if (!s.ok) endSession(s.why === 'pending' ? 'Seu acesso ainda está aguardando liberação de um administrador.' : 'Seu usuário não tem mais acesso ao sistema.');
+            } catch (e) {
+                // Sem internet ao abrir: segue com o perfil guardado no aparelho; a nuvem confere quando voltar
+                console.error('Não foi possível conferir o perfil agora:', e);
+                if (uiShown) { if (amvCurrent) { amvCurrent.uid = real.uid; amvCurrent.email = real.email; } goLive(real.uid); }
+                else cloudStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-500"></i> <span class="text-rose-600">Sem conexão</span>`;
             }
         });
-
-        // Conecta à nuvem já na tela de login (precisa ler a lista de usuários para conferir a senha)
-        initAuth();
 
         function setupDatabaseListeners() {
             if (unsubInventory) unsubInventory();
@@ -2332,9 +2483,7 @@
                 }, (error) => console.error("Erro ao ler O.S. Shopee:", error));
             } catch (e) { console.error(e); }
 
-            unsubUsers = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'users'), (snapshot) => {
-                window.__amvSetUsers(snapshot.docs.map(d => d.data()));
-            }, (error) => console.error("Erro ao ler usuários:", error));
+            startUsersListener();   // lista de usuários: só para administradores
 
             unsubSettings = onSnapshot(settingsRef, (docSnap) => {
                 lowStockThreshold = docSnap.exists() ? (docSnap.data().lowStockThreshold || 10) : 10;
@@ -4468,38 +4617,19 @@
 
         // ===== MANTER LOGADO: só sai quando clicar em "Sair" =====
         /*RESTORE_SESSION_START*/
-        (async function restoreSession() {
+        // Abre a tela na hora com o nome e o perfil guardados neste aparelho. Os dados só chegam depois
+        // que o Firebase confirma a conta e o perfil (se a conta não vale mais, volta para o login).
+        (function restoreSession() {
             let sess = null;
             try { sess = JSON.parse(localStorage.getItem('amv_session') || 'null'); } catch (e) {}
-            const drop = () => { try { localStorage.removeItem('amv_session'); } catch (e2) {} document.documentElement.classList.remove('has-session'); };
-            if (!sess || !sess.name || !sess.sig) { drop(); return; }
-            try {
-                // Caminho rápido: entra na hora com os dados guardados neste aparelho; a nuvem confirma logo depois
-                // (se o usuário foi removido, trocou de senha ou de perfil, o sistema pede para entrar de novo).
-                if (sess.u && sess.u.hash && sess.u.role && (await amvSig(sess.name, sess.u.role, sess.u.hash)) === sess.sig) {
-                    const r = sess.u.role;
-                    isAdmin = (r === 'admin'); isPrinter = (r === 'impressor'); isSettingsUnlocked = isAdmin;
-                    amvCurrent = { name: sess.name, admin: isAdmin, role: r, hash: sess.u.hash };
-                    completeLogin(sess.name, roleLabel(r));
-                    amvValidateCurrent();
-                    return;
-                }
-                await waitUsers(8000);
-                const user = findUser(sess.name);
-                if (!user) { drop(); return; }
-                const role = roleOf(user), admin = (role === 'admin');
-                const used = user.hash;
-                if ((await amvSig(user.name, role, used)) !== sess.sig) { drop(); return; }
-                try { localStorage.setItem('amv_session', JSON.stringify({ name: user.name, admin: admin, role: role, sig: sess.sig, u: { role: role, hash: used } })); } catch (e3) {}
-                isAdmin = admin;
-                isPrinter = (role === 'impressor');
-                isSettingsUnlocked = isAdmin;
-                amvCurrent = { name: sess.name, admin: admin, role: role, hash: used };
-                completeLogin(user.name, roleLabel(role));
-            } catch (e) {
-                console.error('Não foi possível restaurar a sessão:', e);
-                drop();
+            if (!sess || !sess.name || !sess.role || sess.sig) {   // "sig" = sessão do login antigo: pede para entrar de novo
+                try { localStorage.removeItem('amv_session'); } catch (e) {}
+                document.documentElement.classList.remove('has-session');
+                return;
             }
+            const role = roleOf(sess);
+            amvCurrent = { uid: null, name: sess.name, role: role, email: null };
+            showApp(sess.name, role);
         })();
         /*RESTORE_SESSION_END*/
     </script>
