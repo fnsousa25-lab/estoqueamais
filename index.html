@@ -538,7 +538,7 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
 #newUserRights .acRow small{display:block;color:#64748b}
 #newUserRights [data-key]{accent-color:#4f46e5}
 #view-settings [onclick="window.manageCustomRole()"],#roleEditor [data-save]{background:#4f46e5;color:white}
-</style></head>
+</style><style>body[data-view="garage"] #commerceSidebar,body:not([data-view="garage"]) #garageSidebar{display:none!important}</style></head>
 <body data-view="inventory" class="bg-[#F4F6F9] text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-[100dvh]">
 
     <!-- ===================================================================
@@ -1563,7 +1563,7 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                 <!-- =======================================================
                      PAINEL LATERAL OPERACIONAL DIREITO (3 COLUNAS DESKTOP)
                      ======================================================= -->
-                <aside data-access-key="stock" class="xl:col-span-3 space-y-5 lite-hide">
+                <aside id="commerceSidebar" data-access-key="stock" class="xl:col-span-3 space-y-5 lite-hide">
 
                     <!-- CARD 1: SAÚDE DO ESTOQUE -->
                     <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-sm">
@@ -1615,6 +1615,62 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                             </h3>
                         </div>
                         <div id="opsActivityList" class="space-y-3">
+                            <p class="text-xs text-slate-400 text-center py-4">Sem movimentações recentes.</p>
+                        </div>
+                    </div>
+
+                </aside><aside id="garageSidebar" data-access-key="garage" class="xl:col-span-3 space-y-5 lite-hide">
+
+                    <!-- CARD 1: SAÚDE DO ESTOQUE -->
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="activity" class="w-3.5 h-3.5 text-[#4F46E5]"></i> Saúde da Garagem
+                            </h3>
+                            <span id="garageOpsHealthPct" class="text-sm font-extrabold text-emerald-600 tabular-nums">—</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                            <div id="garageOpsBarOk" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="garageOpsBarLow" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="garageOpsBarOut" class="bg-rose-500 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 text-center">
+                            <div>
+                                <div class="text-[10px] font-semibold text-slate-400 uppercase">Em Estoque</div>
+                                <div id="garageOpsCountOk" class="text-sm font-bold text-emerald-600 tabular-nums mt-0.5">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-semibold text-slate-400 uppercase">Baixo</div>
+                                <div id="garageOpsCountLow" class="text-sm font-bold text-amber-600 tabular-nums mt-0.5">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-semibold text-slate-400 uppercase">Esgotado</div>
+                                <div id="garageOpsCountOut" class="text-sm font-bold text-rose-600 tabular-nums mt-0.5">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: ITENS CRÍTICOS (ATENÇÃO) -->
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500"></i> Itens Críticos
+                            </h3>
+                            <span id="garageOpsCriticalBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 tabular-nums">0</span>
+                        </div>
+                        <div id="garageOpsCriticalList" class="space-y-2 overflow-y-auto pr-1" style="max-height:24rem;overscroll-behavior:contain">
+                            <p class="text-xs text-slate-400 text-center py-4">Carregando alertas...</p>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: ATIVIDADE RECENTE DA EQUIPE -->
+                    <div  class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#4F46E5]"></i> Atividade Recente
+                            </h3>
+                        </div>
+                        <div id="garageOpsActivityList" class="space-y-3">
                             <p class="text-xs text-slate-400 text-center py-4">Sem movimentações recentes.</p>
                         </div>
                     </div>
@@ -3187,7 +3243,10 @@ osList.forEach(o=>(o.items||[]).forEach((i,n)=>{
         // =====================================================================
         // PAINEL LATERAL OPERACIONAL DIREITO (TEMPO REAL)
         // =====================================================================
-        function updateRightOpsPanel() {if(!access('stock'))return;
+        function updateRightOpsPanel() {if(currentView==='garage'){
+                if(access('garage')) renderGarageSidebar(garageRows.filter(p=>!p.archived),garageLog);
+            }
+            if(!access('stock'))return;
             const items = inventory.filter(item => (item.type || 'ecommerce') === 'ecommerce');
             const total = items.length;
             const outItems = items.filter(i => (i.quantity || 0) === 0);
@@ -3455,9 +3514,29 @@ function garageStatusOf(product) {
     if (product.quantity === 0) return 'Esgotado';
     return product.quantity <= (product.minimum ?? lowStockThreshold) ? 'Estoque baixo' : 'Em estoque';
 }
+function renderGarageSidebar(products, movements) {
+    const node = key => document.getElementById('garageOps' + key);
+    const critical = products.filter(p => garageStatusOf(p) !== 'Em estoque')
+        .sort((a,b) => a.quantity - b.quantity || a.name.localeCompare(b.name, 'pt-BR'));
+    const empty = critical.filter(p => p.quantity === 0).length;
+    const healthy = products.length - critical.length;
+    for (const [key,count] of [['Ok',healthy],['Low',critical.length-empty],['Out',empty]]) {
+        node('Count'+key).textContent = count;
+        node('Bar'+key).style.width = (products.length ? count*100/products.length : 0)+'%';
+    }
+    node('HealthPct').textContent = products.length ? Math.round(healthy*100/products.length)+'%' : '—';
+    node('CriticalBadge').textContent = critical.length;
+    node('CriticalList').innerHTML = critical.map(p =>
+        `<div class="py-2 border-b text-sm"><strong>${qrEsc(p.name)}</strong><p class="text-xs text-slate-500">${garageStatusOf(p)} · ${p.quantity} un. · mínimo ${p.minimum ?? lowStockThreshold}</p></div>`
+    ).join('') || '<p class="text-xs text-slate-500">Nenhum item crítico na garagem.</p>';
+    node('ActivityList').innerHTML = [...movements].sort((a,b)=>b.at-a.at).slice(0,5).map(m =>
+        `<div class="text-sm"><strong>${qrEsc(m.name)}</strong><p>${qrEsc(m.kind)} · ${qrEsc(m.amount)} un.</p><small>${qrEsc(m.by)} · ${new Date(m.at).toLocaleString('pt-BR')}</small></div>`
+    ).join('') || '<p class="text-xs text-slate-500">Nenhuma movimentação na garagem.</p>';
+}
 window.garageRender = () => {
     if (!access('garage')) return;
     const products = garageRows.filter(p => !p.archived);
+    renderGarageSidebar(products, garageLog);
     const search = nameKey(document.getElementById('garageSearch').value);
     const status = document.getElementById('garageStatus').value;
     const counts = [
